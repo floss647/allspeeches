@@ -18,7 +18,7 @@ import { service, faqPage, type Faq as FaqType } from '../lib/schema';
 const path = '/wedding-speech-coaching';
 const title = 'Wedding Speech Coaching | Beat the Nerves & Deliver With Confidence';
 const description =
-  'One to one wedding speech coaching for best men, grooms, fathers of the bride and maids of honour. Calm the nerves, master delivery and own the room. Sessions from £295. Book a discovery call.';
+  'One to one wedding speech coaching for best men, grooms, fathers of the bride and maids of honour. Calm the nerves, master delivery and own the room. One hour delivery session £145. Book a discovery call.';
 const crumbs = [
   { name: 'Home', path: '/' },
   { name: 'Coaching', path: '/speech-coaching' },
@@ -31,12 +31,12 @@ const ratingKnown = !SITE.rating.includes('[') && !SITE.reviewCount.includes('['
 const tiers = [
   {
     name: 'Speech Delivery Session',
-    gbp: '£295',
-    usd: '$395',
-    unit: 'one ninety minute session',
-    blurb: 'Perfect if your speech is written and the delivery is the scary part.',
+    gbp: '£145',
+    usd: '',
+    unit: 'one hour session',
+    blurb: 'One hour of rehearsal with feedback on pace, pauses, timing and nerves.',
     items: [
-      'A ninety minute one to one session, held online',
+      'A one hour one to one session, held online',
       'Rehearse your speech and get honest, warm feedback',
       'Fix your pace, pauses, timing and nerves',
       'A recording review so you can see the difference',
@@ -44,27 +44,27 @@ const tiers = [
     featured: false,
   },
   {
-    name: 'Write plus Deliver',
-    gbp: '£795',
-    usd: '$1,095',
-    unit: 'writing plus two sessions',
-    blurb: 'My bespoke speechwriting and coaching together, the complete package.',
+    name: 'Write + Deliver',
+    gbp: '£649',
+    usd: '',
+    unit: 'writing plus two one hour sessions',
+    blurb: 'Your speech written from scratch (normally £399) plus two one hour coaching sessions.',
     items: [
       'A 100% original speech, written from scratch around your stories',
       'Unlimited revisions until every word feels like you',
-      'Two coaching sessions to rehearse and perfect your delivery',
+      'Two one hour coaching sessions to rehearse and perfect your delivery',
       'Walk in knowing exactly what to say and how to say it',
     ],
     featured: true,
   },
   {
     name: 'Nerve Free Speaker',
-    gbp: '£1,250',
-    usd: '$1,695',
-    unit: 'three or four sessions',
-    blurb: 'For when the fear feels bigger than the speech. We take it step by step.',
+    gbp: '£540',
+    usd: '',
+    unit: 'four one hour sessions',
+    blurb: 'Four one hour sessions in the weeks before the day.',
     items: [
-      'Three or four sessions over the weeks before the day',
+      'Four one hour sessions over the weeks before the day',
       'Confidence building from the ground up',
       'Structured rehearsals until it feels effortless',
       'Ongoing support and encouragement right up to the day',
@@ -78,7 +78,7 @@ const faqs: FaqType[] = [
   { q: "I'm terrified of public speaking. Is that normal?", a: "Completely normal. Around three in four people fear it. That fear is exactly what I coach people through, and it's very beatable with the right preparation." },
   { q: 'How far in advance should we start?', a: 'The more time the better, but I regularly help people in the final week. Tell me your date and I\'ll let you know what is possible.' },
   { q: 'Are sessions online or in person?', a: 'Online by default, so we can work together wherever you are. In person sessions can be arranged on request.' },
-  { q: 'Can you also write the speech for me?', a: 'Yes. That is the Write plus Deliver package, combining my speechwriting service with coaching. Or explore <a href="/pricing/">speech writing on its own</a>.' },
+  { q: 'Can you also write the speech for me?', a: 'Yes. That is the Write + Deliver package, combining my speechwriting service with coaching. Or explore <a href="/pricing/">speech writing on its own</a>.' },
   { q: 'What if I need to reschedule?', a: 'Life happens. Just give me reasonable notice and we\'ll find a new time.' },
 ];
 
@@ -90,7 +90,7 @@ const schemas = [
     path,
     description,
     withPrice: true,
-    price: '295',
+    price: '145',
   }),
   faqPage(faqs),
 ];
