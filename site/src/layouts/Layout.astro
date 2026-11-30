@@ -109,6 +109,9 @@ const allSchemas: Record<string, any>[] = [
     />
 
     {allSchemas.map((s) => <JsonLd schema={s} />)}
+
+    <!-- Page-specific head tags (fonts, tracking placeholders). -->
+    <slot name="head" />
   </head>
   <body>
     <a href="#main" class="visually-hidden">Skip to content</a>

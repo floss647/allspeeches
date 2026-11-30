@@ -54,7 +54,7 @@ export function person() {
     name: SITE.founder,
     jobTitle: 'Professional Speechwriter',
     description:
-      "Former magazine journalist and BBC Top Gear presenter, founder of All Speeches Great and Small (2012) and the UK's most-reviewed professional wedding speechwriter.",
+      "Former magazine journalist and BBC Top Gear and Sky News presenter, founder of All Speeches Great and Small (2012) and the UK's most-reviewed professional wedding speechwriter.",
     url: abs(SITE.founderUrlPath),
     worksFor: { '@id': BUSINESS_ID },
     sameAs: [

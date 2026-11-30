@@ -106,6 +106,18 @@
   to = "/"
   status = 301
 
+# Schools & Sixth Forms page merged into Young Speakers (Nov 2026).
+[[redirects]]
+  from = "/public-speaking-for-schools"
+  to = "/young-speakers/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/public-speaking-for-schools/"
+  to = "/young-speakers/"
+  status = 301
+  force = true
+
 # Post-purchase pages — redirect to home (consider noindex instead)
 [[redirects]]
   from = "/thank-you-coaching"

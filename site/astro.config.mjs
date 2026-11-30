@@ -23,9 +23,9 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      // noindex pages (/privacy, /terms, /thank-you) stay out of the sitemap.
+      // noindex pages (/privacy, /terms, /thank-you, /safeguarding placeholder) stay out of the sitemap.
       filter: (page) =>
-        !page.includes('/privacy') && !page.includes('/terms') && !page.includes('/thank-you'),
+        !page.includes('/privacy') && !page.includes('/safeguarding') && !page.includes('/terms') && !page.includes('/thank-you'),
       // Match each <loc> to its exact preserved slug (mixed trailing slashes).
       serialize: (item) => ({ ...item, url: canonical(item.url) }),
     }),
