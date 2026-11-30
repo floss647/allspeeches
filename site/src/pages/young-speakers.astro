@@ -48,11 +48,11 @@ const steps = [
 ];
 
 /* Parents: fixed one-hour session prices. gbp shows by default; usd shows for
-   US visitors (script at foot). Package USD prices not yet set. */
+   US visitors (script at foot). USD = $120 an hour x the hours. */
 const tiers = [
   { name: 'Single session', gbp: '£95', usd: '$120', perHour: '', blurb: 'One hour. Ideal for a speech, audition or interview coming up.', featured: false },
-  { name: '6 sessions', gbp: '£510', usd: '', perHour: '£85 an hour', blurb: 'Six hours to build real, lasting confidence.', featured: true },
-  { name: '10 sessions', gbp: '£800', usd: '', perHour: '£80 an hour', blurb: 'For steady progress over a term or longer.', featured: false },
+  { name: '6 sessions', gbp: '£510', usd: '$720', perHour: '£85 an hour', usdHour: '$120 an hour', blurb: 'Six hours to build real, lasting confidence.', featured: true },
+  { name: '10 sessions', gbp: '£800', usd: '$1,200', perHour: '£80 an hour', usdHour: '$120 an hour', blurb: 'For steady progress over a term or longer.', featured: false },
 ];
 
 /* Schools: carried over from the old Schools & Sixth Forms page. */
@@ -137,7 +137,7 @@ const schemas = [
               {t.featured && <p class="ys-tier__badge">Most popular</p>}
               <h3>{t.name}</h3>
               <p class="ys-tier__blurb">{t.blurb}</p>
-              <p class="ys-tier__price"><span data-usd={t.usd || undefined}>{t.gbp}</span>{t.perHour && <span class="ys-tier__hour"> {t.perHour}</span>}</p>
+              <p class="ys-tier__price"><span data-usd={t.usd || undefined}>{t.gbp}</span>{t.perHour && <span class="ys-tier__hour" data-usd={t.usdHour ? " " + t.usdHour : undefined}> {t.perHour}</span>}</p>
             </div>
           ))}
         </div>

@@ -27,7 +27,9 @@ const crumbs = [
 
 const ratingKnown = !SITE.rating.includes('[') && !SITE.reviewCount.includes('[');
 
-/* EDIT THESE PRICES. gbp shows by default; usd shows automatically for US visitors. */
+/* EDIT THESE PRICES. gbp shows by default; usd shows automatically for US visitors.
+   USD = $175 an hour x hours. Write + Deliver includes the writing, so it has
+   no USD price yet and shows GBP to everyone. */
 const tiers = [
   {
     name: 'Speech Delivery Session',
@@ -60,7 +62,7 @@ const tiers = [
   {
     name: 'Nerve Free Speaker',
     gbp: '£540',
-    usd: '',
+    usd: '$700',
     unit: 'four one hour sessions',
     blurb: 'Four one hour sessions in the weeks before the day.',
     items: [
