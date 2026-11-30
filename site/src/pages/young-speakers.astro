@@ -93,8 +93,7 @@ const schemas = [
           <a class="btn btn--primary ys-btn-lg" href="/contact/" data-open-booking="">Book a free 15-minute call</a>
         </div>
         <div class="ys-hero__photo">
-          {/* PHOTO PLACEHOLDER: replace with <img src="/images/..." alt="Adrian Simpson" ...> */}
-          <div class="ys-photo" role="img" aria-label="Photo placeholder: Adrian">[Photo of Adrian]</div>
+<img class="ys-photo" src="/images/Adrian-simpson.jpg" alt="Adrian Simpson, speaking confidence coach for young people" width="360" height="450" />
         </div>
       </div>
     </section>
@@ -243,7 +242,7 @@ const schemas = [
   .ys-eyebrow { margin: 0 0 20px; color: var(--gold); font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
   .ys-hero h1 { color: var(--paper); margin: 0 0 24px; font-size: clamp(44px, 6vw, 68px); line-height: 1.05; }
   .ys-hero__lede { margin: 0 0 36px; font-size: 20px; line-height: 1.55; color: #D9D7E3; max-width: 540px; }
-  .ys-photo { aspect-ratio: 4 / 5; border-radius: 24px; background: #2A2A44; border: 1px solid #3A3A58; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: #B8B6C6; font-size: 15px; }
+  .ys-photo { display: block; width: 100%; max-width: 360px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 24px; border: 1px solid #3A3A58; background: #2A2A44; }
 
   /* Covers */
   .ys-covers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px 40px; }
