@@ -1,0 +1,289 @@
+---
+/*
+ * YOUNG SPEAKERS: speaking confidence coaching for 8 to 18 year olds.
+ * Two offers on one page:
+ *   1. Parents booking one to one coaching for their child (priced tiers,
+ *      "Book a free 15-minute call" opens the site's request-a-call popup).
+ *   2. Schools (workshops / termly programme / pupil 1:1, quoted after a call,
+ *      inline enquiry form at #enquire). Replaces /public-speaking-for-schools,
+ *      which now 301s here (netlify.toml).
+ *
+ * Look: the approved design's palette (navy #1a1a2e, gold #D4AF37, cream
+ * #FAF8F3; DM Serif Display headings, Inter body) is scoped to this page via
+ * the `.ys` wrapper, on top of the site's shared components and classes.
+ *
+ * COPY: wording and section order are from the approved young-speakers.html.
+ * The schools section (4b) and the enquiry form are additions agreed with
+ * Adrian when the old schools page was merged in.
+ */
+import Layout from '../layouts/Layout.astro';
+import CoachingEnquiry from '../components/CoachingEnquiry.astro';
+import { SITE } from '../config/site';
+import { service } from '../lib/schema';
+
+const path = '/young-speakers';
+const title = 'Young Speakers | Speaking confidence coaching for ages 8-18 | All Speeches Great & Small';
+const description =
+  'One-to-one online speaking confidence coaching for ages 8-18 with Adrian Simpson, former BBC Top Gear presenter. Book a free 15-minute call.';
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Coaching', path: '/speech-coaching' },
+  { name: 'Young Speakers', path },
+];
+
+
+const covers = [
+  { t: 'Public speaking', d: 'Presentations, reading aloud, assemblies and speeches, without the dread.' },
+  { t: 'Everyday confidence', d: 'Putting a hand up in class and saying what they think.' },
+  { t: 'Social situations', d: 'Talking to adults, meeting new people and joining in with groups.' },
+  { t: 'Interview practice', d: 'School, scholarship, university and first-job interviews, with mock run-throughs.' },
+  { t: 'Handling nerves', d: 'Breathing, pace and simple tricks to stay calm when it counts.' },
+  { t: 'Big moments', d: 'Auditions, debates, school elections and family occasions.' },
+];
+
+const steps = [
+  { t: 'Free 15-minute call', d: 'Meet Adrian together and agree what to work on.' },
+  { t: 'Choose your coaching', d: 'Pick a single session or a package, and book times that suit you.' },
+  { t: 'Sessions online', d: 'By video call on Zoom, Teams or Google Meet, whichever suits you. Evenings and weekends.' },
+];
+
+/* Parents: fixed one-hour session prices. gbp shows by default; usd shows for
+   US visitors (script at foot). Package USD prices not yet set. */
+const tiers = [
+  { name: 'Single session', gbp: '£95', usd: '$120', perHour: '', blurb: 'One hour. Ideal for a speech, audition or interview coming up.', featured: false },
+  { name: '6 sessions', gbp: '£510', usd: '', perHour: '£85 an hour', blurb: 'Six hours to build real, lasting confidence.', featured: true },
+  { name: '10 sessions', gbp: '£800', usd: '', perHour: '£80 an hour', blurb: 'For steady progress over a term or longer.', featured: false },
+];
+
+/* Schools: carried over from the old Schools & Sixth Forms page. */
+const schools = [
+  { name: 'Single Workshop', unit: 'a one-off session', blurb: 'A hands-on workshop for a class-sized group, up to around 30. A great taster, or for a group with something specific coming up.' },
+  { name: 'Ongoing Programme', unit: 'regular sessions through the year', blurb: 'A recurring programme of class workshops, typically once a month, that builds genuine skill and confidence over a term or the whole year.' },
+  { name: 'One to One for Pupils', unit: 'for an individual pupil', blurb: 'Private coaching for a pupil with a high stakes talk or interview, from Oxbridge and medicine interviews to a Head Student speech.' },
+];
+
+const schemas = [
+  service({
+    serviceType: 'Public speaking coaching for young people',
+    name: 'Young Speakers: speaking confidence coaching for ages 8 to 18',
+    path,
+    description,
+    withPrice: true,
+    price: '95',
+  }),
+];
+---
+<Layout title={title} description={description} path={path} breadcrumbs={crumbs} schemas={schemas}>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap" />
+    {/* Tracking placeholders: paste the Google Ads tag and the Meta (Facebook)
+        pixel code in place of the comments below. Other marketing tags on this
+        site load only after cookie consent (see CookieConsent.astro). */}
+    <Fragment set:html={'<!-- Tracking placeholder: Google Ads tag goes here -->\n<!-- Tracking placeholder: Meta pixel goes here -->'} />
+  </Fragment>
+
+  <div class="ys">
+    <!-- 1. Hero -->
+    <section class="ys-hero">
+      <div class="wrap ys-hero__grid">
+        <div class="ys-hero__text">
+          <p class="ys-eyebrow">Young Speakers · Ages 8–18</p>
+          <h1>Helping young people find their voice.</h1>
+          <p class="ys-hero__lede">From primary school to sixth form and beyond: in class, on stage, in interviews and with new people. Adrian Simpson, former BBC Top Gear presenter, coaches 8 to 18-year-olds one-to-one online.</p>
+          <a class="btn btn--primary ys-btn-lg" href="/contact/" data-open-booking="">Book a free 15-minute call</a>
+        </div>
+        <div class="ys-hero__photo">
+          {/* PHOTO PLACEHOLDER: replace with <img src="/images/..." alt="Adrian Simpson" ...> */}
+          <div class="ys-photo" role="img" aria-label="Photo placeholder: Adrian">[Photo of Adrian]</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. What the coaching covers -->
+    <section class="section ys-white">
+      <div class="wrap">
+        <h2>What the coaching covers</h2>
+        <p class="ys-intro">Every session is shaped around the young person and what's coming up for them.</p>
+        <div class="ys-covers">
+          {covers.map((c) => (
+            <div><h3>{c.t}</h3><p>{c.d}</p></div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. How it works -->
+    <section class="section">
+      <div class="wrap">
+        <h2 class="ys-h2-gap">How it works</h2>
+        <div class="ys-steps">
+          {steps.map((st, i) => (
+            <div>
+              <p class="ys-step__num">{i + 1}</p>
+              <h3>{st.t}</h3>
+              <p>{st.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Coaching (parents) -->
+    <section class="section ys-white" id="coaching">
+      <div class="wrap">
+        <h2 class="ys-h2-gap">Coaching</h2>
+        <div class="ys-tiers">
+          {tiers.map((t) => (
+            <div class={`ys-tier${t.featured ? ' ys-tier--featured' : ''}`}>
+              {t.featured && <p class="ys-tier__badge">Most popular</p>}
+              <h3>{t.name}</h3>
+              <p class="ys-tier__blurb">{t.blurb}</p>
+              <p class="ys-tier__price"><span data-usd={t.usd || undefined}>{t.gbp}</span>{t.perHour && <span class="ys-tier__hour"> {t.perHour}</span>}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 4b. For schools (merged from the old Schools & Sixth Forms page) -->
+    <section class="section" id="schools">
+      <div class="wrap">
+        <h2>For schools</h2>
+        <p class="ys-intro">Workshops and programmes for pupils of every age, from primary school to sixth form, in school or online. Format, group size and price are confirmed in a simple proposal after a short call.</p>
+        <div class="ys-tiers">
+          {schools.map((p) => (
+            <div class="ys-tier">
+              <h3>{p.name}</h3>
+              <p class="ys-tier__unit">{p.unit}</p>
+              <p class="ys-tier__blurb">{p.blurb}</p>
+            </div>
+          ))}
+        </div>
+        <p class="mt-2"><a class="btn btn--ghost" href="#enquire">Enquire for your school</a></p>
+      </div>
+    </section>
+
+    <!-- 5. Meet Adrian -->
+    <section class="section ys-white">
+      <div class="wrap ys-narrow">
+        <h2>Meet Adrian</h2>
+        <p class="ys-body">Adrian spent 15 years in television, including presenting on BBC Top Gear, and has written speeches professionally since 2012. He has spoken at MIT and is rated {SITE.rating}/5 from {SITE.reviewCount} reviews across his coaching and speechwriting.</p>
+        <p class="ys-body">A parent is always welcome to sit in.{/* [Enhanced DBS checked: add once issued.] */}</p>
+      </div>
+    </section>
+
+    <!-- 6. Ready to get started? -->
+    <section class="ys-cta" id="book">
+      <div class="wrap ys-narrow center">
+        <h2>Ready to get started?</h2>
+        <p>A free 15-minute call. No obligation.</p>
+        <a class="btn btn--primary ys-btn-lg" href="/contact/" data-open-booking="">Book a free 15-minute call</a>
+      </div>
+    </section>
+
+    <CoachingEnquiry
+      heading="School enquiries"
+      intro="Tell me about your pupils and what is coming up, and I will come straight back to you, usually the same day, with a simple proposal."
+      interests={['A school workshop or programme', 'One to one coaching for a pupil', 'Not sure yet']}
+    />
+  </div>
+</Layout>
+
+<script is:inline>
+  /* Show one price, geolocated by TIME ZONE: GBP by default, USD only for
+     visitors whose time zone is in the US (same logic as the other coaching pages). */
+  (function () {
+    try {
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      var usZones = ['America/New_York','America/Detroit','America/Kentucky','America/Indiana','America/Chicago','America/Menominee','America/Denver','America/Boise','America/Phoenix','America/Los_Angeles','America/Anchorage','America/Juneau','America/Sitka','America/Nome','America/Adak','America/Metlakatla','Pacific/Honolulu'];
+      var isUS = false;
+      for (var i = 0; i < usZones.length && !isUS; i++) { if (tz.indexOf(usZones[i]) === 0) isUS = true; }
+      if (isUS) {
+        var els = document.querySelectorAll('[data-usd]');
+        for (var j = 0; j < els.length; j++) {
+          var u = els[j].getAttribute('data-usd');
+          if (u) els[j].textContent = u;
+        }
+      }
+    } catch (e) {}
+  })();
+</script>
+
+<style>
+  /* Approved design palette, scoped to this page. */
+  .ys {
+    --ink: #1a1a2e;
+    --ink-soft: #4A4A60;
+    --gold: #D4AF37;
+    --gold-dark: #8A6D12;
+    --paper: #FAF8F3;
+    --paper-2: #FAF8F3;
+    --line: #E6E1D3;
+    --serif: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+    background: var(--paper);
+  }
+  .ys :global(h1), .ys :global(h2), .ys :global(h3) { font-weight: 400; }
+  .ys h2 { font-size: clamp(32px, 4vw, 44px); }
+  .ys-h2-gap { margin-bottom: 40px; }
+  .ys-white { background: #fff; }
+  .ys-intro { margin: 0 0 40px; font-size: 18px; line-height: 1.6; color: var(--ink-soft); max-width: 620px; }
+  .ys-narrow { max-width: 760px; }
+
+  /* Buttons: navy text on gold, as in the design. */
+  .ys :global(.btn--primary) { background: var(--gold); color: var(--ink); }
+  .ys :global(.btn--primary:hover) { background: #e2c15a; color: var(--ink); }
+  .ys-btn-lg { font-size: 18px; padding: 18px 30px; }
+
+  /* Hero */
+  .ys-hero { background: var(--ink); color: var(--paper); padding: 72px 0 96px; }
+  .ys-hero__grid { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; max-width: 1040px; }
+  .ys-hero__text { flex: 1 1 460px; min-width: 0; }
+  .ys-hero__photo { flex: 0 1 360px; min-width: 240px; }
+  .ys-eyebrow { margin: 0 0 20px; color: var(--gold); font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+  .ys-hero h1 { color: var(--paper); margin: 0 0 24px; font-size: clamp(44px, 6vw, 68px); line-height: 1.05; }
+  .ys-hero__lede { margin: 0 0 36px; font-size: 20px; line-height: 1.55; color: #D9D7E3; max-width: 540px; }
+  .ys-photo { aspect-ratio: 4 / 5; border-radius: 24px; background: #2A2A44; border: 1px solid #3A3A58; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: #B8B6C6; font-size: 15px; }
+
+  /* Covers */
+  .ys-covers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px 40px; }
+  .ys-covers h3 { margin: 0 0 6px; font-size: 22px; }
+  .ys-covers p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
+
+  /* Steps */
+  .ys-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px; }
+  .ys-step__num { margin: 0 0 8px; color: var(--gold-dark); font-weight: 600; font-size: 15px; }
+  .ys-steps h3 { margin: 0 0 8px; font-size: 24px; }
+  .ys-steps p { margin: 0; font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
+  .ys-steps .ys-step__num { margin-bottom: 8px; color: var(--gold-dark); }
+
+  /* Price / programme cards */
+  .ys-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+  .ys-tier { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 10px; }
+  .ys-tier h3 { margin: 0; font-size: 28px; }
+  .ys-tier p { margin: 0; }
+  .ys-tier__blurb { font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
+  .ys-tier__unit { font-size: 15px; color: var(--gold-dark); font-weight: 600; }
+  .ys-tier__price { margin-top: 8px !important; font-size: 28px; font-weight: 600; }
+  .ys-tier__hour { font-size: 16px; font-weight: 400; color: #5A5A70; }
+  .ys-tier--featured { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .ys-tier--featured h3 { color: var(--paper); }
+  .ys-tier--featured .ys-tier__blurb { color: #D9D7E3; }
+  .ys-tier--featured .ys-tier__hour { color: #B8B6C6; }
+  .ys-tier__badge { color: var(--gold); font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* Meet Adrian */
+  .ys-body { font-size: 18px; line-height: 1.65; color: #3A3A52; }
+
+  /* Final CTA */
+  .ys-cta { background: var(--ink); color: var(--paper); padding: 88px 0; }
+  .ys-cta h2 { color: var(--paper); font-size: clamp(34px, 4.5vw, 48px); margin-bottom: 16px; }
+  .ys-cta p { font-size: 19px; line-height: 1.6; color: #D9D7E3; margin-bottom: 32px; }
+
+  @media (max-width: 560px) {
+    .ys-hero { padding: 48px 0 64px; }
+    .ys-hero__grid { gap: 36px; }
+    .ys-hero__photo { flex-basis: 100%; }
+    .ys-btn-lg { display: block; text-align: center; }
+  }
+</style>
