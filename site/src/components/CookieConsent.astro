@@ -2,6 +2,7 @@
 import { SITE } from '../config/site';
 const adsId = SITE.googleAdsId;
 const adsLabel = SITE.googleAdsLabel;
+const coachingAdsLabel = SITE.coachingAdsLabel;
 const ga4Id = SITE.ga4Id;
 const openAiPixelId = SITE.openAiPixelId;
 ---
@@ -20,7 +21,7 @@ const openAiPixelId = SITE.openAiPixelId;
   </div>
 </div>
 
-<script is:inline define:vars={{ adsId, adsLabel, ga4Id, openAiPixelId }}>
+<script is:inline define:vars={{ adsId, adsLabel, coachingAdsLabel, ga4Id, openAiPixelId }}>
   (function () {
     if (!adsId && !ga4Id && !openAiPixelId) return;
     var NAME = 'asgs-consent';
@@ -98,15 +99,21 @@ const openAiPixelId = SITE.openAiPixelId;
     // The form sets this one-time flag right before redirecting here, so a
     // direct hit, refresh, bot or test view of /thank-you never fires one.
     var realEnquiry = false;
+    var enquiryType = '';
     try {
       realEnquiry = sessionStorage.getItem('asgs-enquiry') === '1';
+      enquiryType = sessionStorage.getItem('asgs-enquiry-type') || '';
       if (realEnquiry) sessionStorage.removeItem('asgs-enquiry');
+      if (onThankYou) sessionStorage.removeItem('asgs-enquiry-type');
     } catch (e) {}
     var validConversion = onThankYou && realEnquiry;
 
     // Fire the Ads conversion on a genuine enquiry (respects consent mode).
-    if (adsId && adsLabel && validConversion) {
-      gtag('event', 'conversion', { send_to: adsId + '/' + adsLabel });
+    // Coaching enquiries count against the coaching action, everything else
+    // against the speechwriting one.
+    var convLabel = enquiryType === 'coaching' ? coachingAdsLabel : adsLabel;
+    if (adsId && convLabel && validConversion) {
+      gtag('event', 'conversion', { send_to: adsId + '/' + convLabel });
     }
 
     // Load the OpenAI/ChatGPT Ads pixel for visitors who've already consented,

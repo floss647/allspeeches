@@ -59,6 +59,13 @@ export const SITE = {
   googleAdsId: 'AW-968218322',
   googleAdsLabel: '2zCFCITfnMEcENKt180D',
 
+  // Coaching enquiry conversion action (same account). Fired instead of the
+  // speechwriting one above for a successful coaching enquiry: the inline
+  // coaching form on any page, or the request-a-call popup on a coaching page
+  // (see coachingPaths). Blank label fires nothing.
+  coachingAdsLabel: '3rqoCN6BwMIdENKt180D',
+  coachingPaths: ['/speech-coaching', '/wedding-speech-coaching', '/executive-speaking-coaching', '/young-speakers'],
+
   // Dedicated "Book appointment" conversion action for discovery calls.
   // Every Calendly booking (from any CTA, speeches or coaching) fires this
   // one, so a booking is never counted at the £399 speechwriting value above.
