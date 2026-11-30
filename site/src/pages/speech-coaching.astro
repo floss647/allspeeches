@@ -27,7 +27,8 @@ const crumbs = [
 
 const ratingKnown = !SITE.rating.includes('[') && !SITE.reviewCount.includes('[');
 
-/* EDIT THESE PRICES. gbp shows by default; usd shows automatically for US visitors. */
+/* EDIT THESE PRICES. gbp shows by default; usd (and usdUnit, where set) show
+   automatically for US visitors. USD = $175 an hour x the hours in the package. */
 const tiers = [
   {
     name: 'Single Session',
@@ -46,8 +47,9 @@ const tiers = [
   {
     name: '6 Sessions',
     gbp: '£780',
-    usd: '',
+    usd: '$1,050',
     unit: '£130 an hour',
+    usdUnit: '$175 an hour',
     blurb: 'From nerves and mindset to structure and delivery, with rehearsal and feedback throughout.',
     items: [
       'Six one hour sessions shaped around your goals',
@@ -60,8 +62,9 @@ const tiers = [
   {
     name: '10 Sessions',
     gbp: '£1,200',
-    usd: '',
+    usd: '$1,750',
     unit: '£120 an hour',
+    usdUnit: '$175 an hour',
     blurb: 'A lasting change in how you speak, or intensive preparation for a keynote, pitch or interview.',
     items: [
       'Ten one hour sessions at your pace',
@@ -160,7 +163,7 @@ const schemas = [
             {t.featured && <span class="tier__badge">Most popular</span>}
             <p class="eyebrow">{t.name}</p>
             <p class="tier__price" data-usd={t.usd}>{t.gbp}</p>
-            <p class="tier__unit">{t.unit}</p>
+            <p class="tier__unit" data-usd={t.usdUnit}>{t.unit}</p>
             <p class="tier__blurb">{t.blurb}</p>
             <ul class="ticks">{t.items.map((i) => <li>{i}</li>)}</ul>
             <a class="btn btn--primary" href="#enquire">Find out more</a>
