@@ -48,7 +48,7 @@ const steps = [
 ];
 
 /* Parents: fixed one-hour session prices. gbp shows by default; usd shows for
-   US visitors (script at foot). USD = $120 an hour x the hours. */
+   US visitors (netlify/edge-functions/geo-price.ts). USD = $120 an hour x the hours. */
 const tiers = [
   { name: 'Single session', gbp: '£95', usd: '$120', perHour: '', blurb: 'One hour. Ideal for a speech, audition or interview coming up.', featured: false },
   { name: '6 sessions', gbp: '£510', usd: '$720', perHour: '£85 an hour', usdHour: '$120 an hour', blurb: 'Six hours to build real, lasting confidence.', featured: true },
@@ -190,26 +190,6 @@ const schemas = [
   </div>
 </Layout>
 
-<script is:inline>
-  /* Show one price, geolocated by TIME ZONE: GBP by default, USD only for
-     visitors whose time zone is in the US (same logic as the other coaching pages). */
-  (function () {
-    try {
-      var tz = '';
-      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-      var usZones = ['America/New_York','America/Detroit','America/Kentucky','America/Indiana','America/Chicago','America/Menominee','America/Denver','America/Boise','America/Phoenix','America/Los_Angeles','America/Anchorage','America/Juneau','America/Sitka','America/Nome','America/Adak','America/Metlakatla','Pacific/Honolulu'];
-      var isUS = false;
-      for (var i = 0; i < usZones.length && !isUS; i++) { if (tz.indexOf(usZones[i]) === 0) isUS = true; }
-      if (isUS) {
-        var els = document.querySelectorAll('[data-usd]');
-        for (var j = 0; j < els.length; j++) {
-          var u = els[j].getAttribute('data-usd');
-          if (u) els[j].textContent = u;
-        }
-      }
-    } catch (e) {}
-  })();
-</script>
 
 <style>
   /* Approved design palette, scoped to this page. */

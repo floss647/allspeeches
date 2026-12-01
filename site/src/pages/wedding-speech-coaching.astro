@@ -1,8 +1,8 @@
 ---
 /*
  * LANE A: Wedding & occasion speakers (warm, existing audience).
- * ONE price shown, geolocated: GBP by default, USD for US visitors (see the
- * inline script at the foot of this file; it swaps any [data-usd] element).
+ * ONE price shown, geolocated: GBP by default, USD for US visitors (the edge
+ * function netlify/edge-functions/geo-price.ts swaps any [data-usd] element).
  * PRICES ARE PLACEHOLDERS. Edit the `tiers` array below to set your final
  *    GBP/USD figures. Every CTA opens the discovery-call widget.
  */
@@ -28,8 +28,7 @@ const crumbs = [
 const ratingKnown = !SITE.rating.includes('[') && !SITE.reviewCount.includes('[');
 
 /* EDIT THESE PRICES. gbp shows by default; usd shows automatically for US visitors.
-   USD = $175 an hour x hours. Write + Deliver includes the writing, so it has
-   no USD price yet and shows GBP to everyone. */
+   USD = $175 an hour x hours; Write + Deliver is $799 (writing plus two hours). */
 const tiers = [
   {
     name: 'Speech Delivery Session',
@@ -48,7 +47,7 @@ const tiers = [
   {
     name: 'Write + Deliver',
     gbp: '£649',
-    usd: '',
+    usd: '$799',
     unit: 'writing plus two one hour sessions',
     blurb: 'Your speech written from scratch (normally £399) plus two one hour coaching sessions.',
     items: [
@@ -200,27 +199,6 @@ const schemas = [
   />
 </Layout>
 
-<script is:inline>
-  /* Show one price, geolocated by TIME ZONE: GBP by default, USD only for
-     visitors whose time zone is in the US. Deliberately NOT based on browser
-     language, since many UK users have their language set to US English. */
-  (function () {
-    try {
-      var tz = '';
-      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-      var usZones = ['America/New_York','America/Detroit','America/Kentucky','America/Indiana','America/Chicago','America/Menominee','America/Denver','America/Boise','America/Phoenix','America/Los_Angeles','America/Anchorage','America/Juneau','America/Sitka','America/Nome','America/Adak','America/Metlakatla','Pacific/Honolulu'];
-      var isUS = false;
-      for (var i = 0; i < usZones.length && !isUS; i++) { if (tz.indexOf(usZones[i]) === 0) isUS = true; }
-      if (isUS) {
-        var els = document.querySelectorAll('[data-usd]');
-        for (var j = 0; j < els.length; j++) {
-          var u = els[j].getAttribute('data-usd');
-          if (u) els[j].textContent = u;
-        }
-      }
-    } catch (e) {}
-  })();
-</script>
 
 <style>
   .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: left; }

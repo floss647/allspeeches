@@ -1,33 +1,53 @@
-// Geolocates the price for visitors in the United States.
+// Geolocates prices for visitors in the United States.
 //
-// The site is built once with UK pricing (£399, GBP). This edge function
-// rewrites the HTML on the fly for US human visitors, swapping the base
-// price to USD. Everyone else — and all search crawlers — get the UK
+// The site is built once with UK pricing (GBP). This edge function rewrites
+// the HTML on the fly for US human visitors (by IP country), swapping every
+// visible price to USD. Everyone else, and all search crawlers, get the UK
 // version untouched, which protects UK search rankings.
 //
-// Scope is deliberately precise: only the base £399 product price (and its
-// matching JSON-LD offer) is converted. The £499 after-dinner price and any
-// incidental £ amounts in blog articles are left alone.
+// This is the ONE place prices are geolocated. Two mechanisms feed it:
+//   1. data-usd attributes: any element written as
+//        <p data-usd="$1,050">£780</p>
+//      has its text replaced with the attribute value. The coaching price
+//      cards use this, so each page's USD figure sits next to its GBP one
+//      in the page source (see the `tiers` arrays).
+//   2. The TEXT / SCHEMA tables below, for prices that appear in running copy
+//      (service pages, FAQs, terms) rather than in a tagged element.
 //
-// To localise the after-dinner price too, add its US figure below.
+// To add or change a US price: set `usd` on the card in the page source, or
+// add a pair to TEXT below.
 
 import type { Config, Context } from 'https://edge.netlify.com';
 
-// Visible-text swaps.
+// Visible-text swaps. Matched exactly, so each amount must only ever mean the
+// one product. Amounts are written with a function replacer below, so a "$"
+// in the replacement is always literal.
 const TEXT: [RegExp, string][] = [
-  [/£399/g, '$485'],
-  // [/£499/g, '$XXX'],   // after-dinner — set when the US figure is confirmed
+  [/£399/g, '$485'], // bespoke speech (wedding, eulogy, review)
+  [/£2,500/g, '$3,400'], // corporate team training day (from)
+  [/£2,750/g, '$3,750'], // individual executive coaching (from)
+  [/£499/g, '$599'], // after-dinner speech (from)
 ];
 
 // JSON-LD offer swaps (compact form emitted by JSON.stringify). Matching the
-// price and currency together means only the £399 offer is changed; the £499
-// offer stays correctly in GBP.
+// price and currency together means only these offers are changed. Crawlers
+// never reach this code, so this only affects what US browsers receive.
 const SCHEMA: [RegExp, string][] = [
   [/"price":"399","priceCurrency":"GBP"/g, '"price":"485","priceCurrency":"USD"'],
-  // [/"price":"499","priceCurrency":"GBP"/g, '"price":"XXX","priceCurrency":"USD"'],
+  [/"price":"499","priceCurrency":"GBP"/g, '"price":"599","priceCurrency":"USD"'],
 ];
 
+// <tag ... data-usd="$X" ...>£Y  ->  <tag ... data-usd="$X" ...>$X
+const DATA_USD = /(<[a-z][a-z0-9]*\b[^>]*?\sdata-usd="([^"]+)"[^>]*>)[^<]*/gi;
+
 const BOT = /bot|crawl|spider|slurp|mediapartners|adsbot|bingpreview|facebookexternalhit|embedly|quora|pinterest|slackbot|whatsapp|telegram|applebot|yandex|baidu/i;
+
+export function toUsd(html: string): string {
+  html = html.replace(DATA_USD, (_m, open: string, usd: string) => open + usd.replace(/&amp;/g, '&'));
+  for (const [re, to] of TEXT) html = html.replace(re, () => to);
+  for (const [re, to] of SCHEMA) html = html.replace(re, () => to);
+  return html;
+}
 
 export default async (request: Request, context: Context) => {
   const response = await context.next();
@@ -41,9 +61,7 @@ export default async (request: Request, context: Context) => {
   // Only US human visitors get the converted version.
   if (country !== 'US' || BOT.test(ua)) return response;
 
-  let html = await response.text();
-  for (const [re, to] of TEXT) html = html.replace(re, to);
-  for (const [re, to] of SCHEMA) html = html.replace(re, to);
+  const html = toUsd(await response.text());
 
   const headers = new Headers(response.headers);
   headers.delete('content-length');

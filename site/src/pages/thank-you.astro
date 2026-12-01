@@ -31,8 +31,9 @@ const description = 'Thank you, your message has been received.';
     (function () {
       var type = '';
       try {
+        // Read only; CookieConsent (later in the page) clears it after using it
+        // to pick the coaching vs speechwriting Ads conversion.
         type = sessionStorage.getItem('asgs-enquiry-type') || '';
-        sessionStorage.removeItem('asgs-enquiry-type');
       } catch (e) {}
       if (type !== 'coaching') return;
       var lede = document.getElementById('ty-lede');

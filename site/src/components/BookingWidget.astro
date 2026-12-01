@@ -5,6 +5,10 @@ const formEndpoint = SITE.formEndpoint;
 // Book appointment conversion action, never the £399 speechwriting one.
 const adsId = SITE.bookingAdsId;
 const adsLabel = SITE.bookingAdsLabel;
+// On a coaching page (SITE.coachingPaths, e.g. /young-speakers), a call request
+// is a coaching enquiry, so it fires the coaching enquiry action instead.
+const coachingAdsLabel = SITE.coachingAdsLabel;
+const coachingPaths = SITE.coachingPaths as readonly string[];
 // When set, every "Book a call" trigger opens this Calendly link (popup where
 // available, otherwise a new tab) instead of the built-in Formspree modal.
 const calendlyUrl = SITE.calendlyUrl;
@@ -71,7 +75,10 @@ const calendlyUrl = SITE.calendlyUrl;
   </div>
 </div>
 
-<script is:inline define:vars={{ adsId, adsLabel, calendlyUrl }}>
+<script is:inline define:vars={{ adsId, adsLabel, coachingAdsLabel, coachingPaths, calendlyUrl }}>
+  var here = location.pathname.replace(/\/+$/, '');
+  var onCoachingPage = coachingPaths.some(function (p) { return here === p; });
+  var convLabel = onCoachingPage && coachingAdsLabel ? coachingAdsLabel : adsLabel;
 (function () {
   // Keep widget above the cookie banner when it's visible
   var widget = document.getElementById('bw-widget');
@@ -204,8 +211,8 @@ const calendlyUrl = SITE.calendlyUrl;
         if (r.ok) {
           form.hidden = true;
           success.hidden = false;
-          if (adsId && adsLabel && typeof gtag === 'function') {
-            gtag('event', 'conversion', { send_to: adsId + '/' + adsLabel });
+          if (adsId && convLabel && typeof gtag === 'function') {
+            gtag('event', 'conversion', { send_to: adsId + '/' + convLabel });
           }
         } else {
           throw new Error('error');
@@ -224,8 +231,8 @@ const calendlyUrl = SITE.calendlyUrl;
   window.addEventListener('message', function (e) {
     if (typeof e.origin === 'string' && e.origin.indexOf('calendly.com') === -1) return;
     if (!e.data || e.data.event !== 'calendly.event_scheduled') return;
-    if (adsId && adsLabel && typeof gtag === 'function') {
-      gtag('event', 'conversion', { send_to: adsId + '/' + adsLabel });
+    if (adsId && convLabel && typeof gtag === 'function') {
+      gtag('event', 'conversion', { send_to: adsId + '/' + convLabel });
     }
     if (typeof gtag === 'function') {
       gtag('event', 'coaching_call_booked', { method: 'calendly' });
