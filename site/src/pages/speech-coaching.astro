@@ -3,7 +3,7 @@
  * PUBLIC SPEAKING COACHING: dedicated 1:1 landing page for individuals and
  * professionals (Google Ads destination for the "public speaking coaching"
  * campaign). Sells the offer directly; light links out to the wedding and
- * corporate pages as secondary. Prices geolocated GBP/USD (script at foot).
+ * corporate pages as secondary. Prices geolocated GBP/USD (netlify/edge-functions/geo-price.ts).
  * PRICES ARE PLACEHOLDERS. Edit the `tiers` array below.
  */
 import Layout from '../layouts/Layout.astro';
@@ -224,27 +224,6 @@ const schemas = [
   />
 </Layout>
 
-<script is:inline>
-  /* Show one price, geolocated by TIME ZONE: GBP by default, USD only for
-     visitors whose time zone is in the US. Not based on browser language,
-     since many UK users have their language set to US English. */
-  (function () {
-    try {
-      var tz = '';
-      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-      var usZones = ['America/New_York','America/Detroit','America/Kentucky','America/Indiana','America/Chicago','America/Menominee','America/Denver','America/Boise','America/Phoenix','America/Los_Angeles','America/Anchorage','America/Juneau','America/Sitka','America/Nome','America/Adak','America/Metlakatla','Pacific/Honolulu'];
-      var isUS = false;
-      for (var i = 0; i < usZones.length && !isUS; i++) { if (tz.indexOf(usZones[i]) === 0) isUS = true; }
-      if (isUS) {
-        var els = document.querySelectorAll('[data-usd]');
-        for (var j = 0; j < els.length; j++) {
-          var u = els[j].getAttribute('data-usd');
-          if (u) els[j].textContent = u;
-        }
-      }
-    } catch (e) {}
-  })();
-</script>
 
 <style>
   .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: left; }
