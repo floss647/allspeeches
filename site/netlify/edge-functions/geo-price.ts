@@ -26,15 +26,15 @@ const TEXT: [RegExp, string][] = [
   [/£399/g, '$485'], // bespoke speech (wedding, eulogy, review)
   [/£2,500/g, '$3,400'], // corporate team training day (from)
   [/£2,750/g, '$3,750'], // individual executive coaching (from)
-  // [/£499/g, '$XXX'],   // after-dinner: set when the US figure is confirmed
+  [/£499/g, '$599'], // after-dinner speech (from)
 ];
 
 // JSON-LD offer swaps (compact form emitted by JSON.stringify). Matching the
-// price and currency together means only the £399 offer is changed. Crawlers
+// price and currency together means only these offers are changed. Crawlers
 // never reach this code, so this only affects what US browsers receive.
 const SCHEMA: [RegExp, string][] = [
   [/"price":"399","priceCurrency":"GBP"/g, '"price":"485","priceCurrency":"USD"'],
-  // [/"price":"499","priceCurrency":"GBP"/g, '"price":"XXX","priceCurrency":"USD"'],
+  [/"price":"499","priceCurrency":"GBP"/g, '"price":"599","priceCurrency":"USD"'],
 ];
 
 // <tag ... data-usd="$X" ...>£Y  ->  <tag ... data-usd="$X" ...>$X
