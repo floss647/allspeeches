@@ -149,6 +149,9 @@ const showBooking = !!calendlyFor(Astro.url.pathname);
 </script>
 
 <style>
+  /* Links to #enquire land below the 72px sticky header, so the heading and
+     booking button stay visible instead of hiding under it. */
+  #enquire { scroll-margin-top: 72px; }
   .enquiry-wrap h2 { margin-bottom: 0.3em; }
   .enquiry-wrap .lede { margin-bottom: 1.4em; }
   .enquiry-book { margin: 0.4em 0 1.6em; }
