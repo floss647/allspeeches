@@ -116,12 +116,15 @@ const schemas = [
             UK we can get started this week.
           </p>
           <div class="btn-row mt-2">
-            <a class="btn btn--primary" href="#enquire" data-open-booking="">Book a free 15-minute call</a>
+            <a class="btn btn--primary" href={SITE.calendlyUrl} data-open-booking="">Book a free 15-minute call</a>
             <a class="btn btn--ghost" href="#prices">See coaching options ↓</a>
           </div>
           {ratingKnown && (
             <p class="lede mt-2"><span class="stars">★★★★★</span> {SITE.rating}/5 from {SITE.reviewCount} verified reviews</p>
           )}
+          <a class="exec-link" href="/executive-speaking-coaching/">
+            <strong>Senior leader or exec?</strong> <span>See executive coaching →</span>
+          </a>
         </div>
         <img src="/images/adrian-keynote-stage.jpg" alt="Adrian Simpson, public speaking coach, presenting on stage to a large audience" width="800" height="1000" style="width:100%; aspect-ratio:4/5; object-fit:cover; object-position:center 20%; max-height:600px;" />
       </div>
@@ -145,7 +148,7 @@ const schemas = [
         <h2>How it works</h2>
         <ol class="steps">
           <li><strong>Book a discovery call.</strong> A free, no obligation chat about your goal.</li>
-          <li><strong>We choose the right option.</strong> A single session, a programme, or focused prep for one big talk.</li>
+          <li><strong>We choose the right option.</strong> A single session, a program, or focused prep for one big talk.</li>
           <li><strong>We work one to one.</strong> Online, at your pace, until you're ready.</li>
         </ol>
       </div>
@@ -166,7 +169,7 @@ const schemas = [
             <p class="tier__unit" data-usd={t.usdUnit}>{t.unit}</p>
             <p class="tier__blurb">{t.blurb}</p>
             <ul class="ticks">{t.items.map((i) => <li>{i}</li>)}</ul>
-            <a class="btn btn--primary" href="#enquire" data-open-booking="">Book a free 15-minute call</a>
+            <a class="btn btn--primary" href={SITE.calendlyUrl} data-open-booking="">Book a free 15-minute call</a>
           </div>
         ))}
       </div>
@@ -219,7 +222,7 @@ const schemas = [
   />
 
   <CoachingEnquiry
-    heading="Enquire about coaching"
+    heading="Inquire about coaching"
     intro="Tell me a little about what you need and I will come straight back to you, usually the same day. No obligation, just a friendly reply."
   />
 </Layout>
@@ -251,4 +254,9 @@ const schemas = [
   .tier .ticks { margin-block: 4px 22px; }
   .tier .btn { margin-top: auto; align-self: stretch; text-align: center; }
   .tier__note { margin-top: 22px; color: var(--ink-soft); font-size: 0.95rem; }
+  .exec-link { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; margin-top: 18px;
+    padding: 14px 18px; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--gold);
+    border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 0.98rem; box-shadow: var(--shadow); }
+  .exec-link span { color: var(--gold-dark); font-weight: 600; }
+  .exec-link:hover span { text-decoration: underline; }
 </style>

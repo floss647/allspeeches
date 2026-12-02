@@ -32,7 +32,7 @@ const showBooking = !!calendlyFor(Astro.url.pathname);
       <h2>{heading}</h2>
       {showBooking && (
         <div class="enquiry-book">
-          <a class="btn btn--primary" href="/contact/" data-open-booking="">Book a free 15-minute call</a>
+          <a class="btn btn--primary" href={calendlyFor(Astro.url.pathname)} data-open-booking="">Book a free 15-minute call</a>
           <p class="enquiry-book__alt">Prefer to write? Send a message instead.</p>
         </div>
       )}

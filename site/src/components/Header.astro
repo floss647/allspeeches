@@ -1,6 +1,9 @@
 ---
-import { SITE } from '../config/site';
+import { SITE, calendlyFor } from '../config/site';
 const path = Astro.url.pathname;
+// On the coaching pages the header CTA opens the Calendly popup (link is the
+// no-JS fallback); everywhere else it goes to the contact form as before.
+const ctaHref = calendlyFor(path) || '/contact/';
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path.startsWith(href.replace(/\/$/, ''));
 
@@ -33,7 +36,7 @@ const business = [
 const coaching = [
   ['/speech-coaching', 'Coaching overview'],
   ['/wedding-speech-coaching', 'Wedding & Occasion'],
-  ['/executive-speaking-coaching', 'Corporate Training'],
+  ['/executive-speaking-coaching', 'Executive & Team Coaching'],
   ['/young-speakers/', 'Young Speakers (8 to 18)'],
 ];
 const isCorporate = business.some(([href]) => isActive(href as string));
@@ -85,7 +88,7 @@ const isCorporate = business.some(([href]) => isActive(href as string));
         <li><a class="nav__link" href="/reviews/" aria-current={isActive('/reviews') ? 'page' : undefined}>Reviews</a></li>
         <li><a class="nav__link" href="/pricing/" aria-current={isActive('/pricing') ? 'page' : undefined}>Pricing</a></li>
         <li><a class="nav__link" href="/blogs/" aria-current={isActive('/blogs') ? 'page' : undefined}>Blog</a></li>
-        <li><a class="btn btn--primary nav__cta" href="/contact/" data-open-booking="">{isCorporate ? 'Discuss your event' : "Let's get started"}</a></li>
+        <li><a class="btn btn--primary nav__cta" href={ctaHref} data-open-booking="">{isCorporate ? 'Discuss your event' : "Let's get started"}</a></li>
       </ul>
     </nav>
   </div>
