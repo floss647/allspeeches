@@ -27,6 +27,7 @@ const TEXT: [RegExp, string][] = [
   [/£2,500/g, '$3,400'], // corporate team training day (from)
   [/£2,750/g, '$3,750'], // individual executive coaching (from)
   [/£499/g, '$599'], // after-dinner speech (from)
+  [/£145/g, '$175'], // one hour coaching session (search descriptions, pricing intro)
 ];
 
 // JSON-LD offer swaps (compact form emitted by JSON.stringify). Matching the
@@ -35,6 +36,10 @@ const TEXT: [RegExp, string][] = [
 const SCHEMA: [RegExp, string][] = [
   [/"price":"399","priceCurrency":"GBP"/g, '"price":"485","priceCurrency":"USD"'],
   [/"price":"499","priceCurrency":"GBP"/g, '"price":"599","priceCurrency":"USD"'],
+  [/"price":"145","priceCurrency":"GBP"/g, '"price":"175","priceCurrency":"USD"'], // coaching hour
+  [/"price":"95","priceCurrency":"GBP"/g, '"price":"120","priceCurrency":"USD"'], // young speakers session
+  [/"price":"2500","priceCurrency":"GBP"/g, '"price":"3400","priceCurrency":"USD"'], // team training day
+  [/"priceRange":"££"/g, '"priceRange":"$$"'], // business price band
 ];
 
 // <tag ... data-usd="$X" ...>£Y  ->  <tag ... data-usd="$X" ...>$X
