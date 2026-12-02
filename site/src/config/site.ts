@@ -90,12 +90,13 @@ export const SITE = {
   // and the contact form will post there instead and email you directly.
   formEndpoint: 'https://formspree.io/f/mkoaagyj',
 
-  // Calendly link for the coaching discovery call. When set, every "Book a
-  // call" CTA opens Calendly; when blank (as now), they open the built-in
-  // Formspree request-a-call form instead, which submits on our own domain
-  // and so can be tracked as a conversion. Paste a Calendly URL here to switch
-  // back to self-booking in one place.
-  calendlyUrl: '',
+  // Calendly link for the free 15-minute coaching discovery call. Used ONLY on
+  // the pages in calendlyPaths (the coaching pages): there every "Book a call"
+  // CTA opens the Calendly popup, and a completed booking fires the coaching
+  // enquiry Ads conversion plus the GA4 event coaching_call_booked. Every other
+  // page keeps the built-in Formspree request-a-call form. Blank = off everywhere.
+  calendlyUrl: 'https://calendly.com/adrian-allspeechesgreatandsmall/book-a-discovery-call',
+  calendlyPaths: ['/speech-coaching', '/executive-speaking-coaching', '/wedding-speech-coaching', '/young-speakers'],
 } as const;
 
 /**
@@ -124,4 +125,10 @@ export function fill(text: string): string {
     .replace(/\[REVIEW_COUNT\]/g, SITE.reviewCount)
     .replace(/\[RATING\]/g, SITE.rating)
     .replace(/\[X\]/g, SITE.turnaround);
+}
+
+/** The Calendly link to use on this page, or '' where Calendly is off. */
+export function calendlyFor(path: string): string {
+  const here = path.replace(/\/+$/, '') || '/';
+  return SITE.calendlyUrl && (SITE.calendlyPaths as readonly string[]).includes(here) ? SITE.calendlyUrl : '';
 }

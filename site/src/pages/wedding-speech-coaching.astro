@@ -10,6 +10,7 @@ import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
+import CoachingEnquiry from '../components/CoachingEnquiry.astro';
 import FeaturedIn from '../components/FeaturedIn.astro';
 import ReviewsCarousel from '../components/ReviewsCarousel.astro';
 import { SITE, abs } from '../config/site';
@@ -108,7 +109,7 @@ const schemas = [
         yourself when everyone is watching.
       </p>
       <div class="btn-row mt-2" style="justify-content:center">
-        <a class="btn btn--primary" href="/contact/" data-open-booking="">Book a discovery call</a>
+        <a class="btn btn--primary" href="/contact/" data-open-booking="">Book a free 15-minute call</a>
         <a class="btn btn--ghost" href="#prices">See coaching options ↓</a>
       </div>
     </div>
@@ -152,7 +153,7 @@ const schemas = [
             <p class="tier__unit">{t.unit}</p>
             <p class="tier__blurb">{t.blurb}</p>
             <ul class="ticks">{t.items.map((i) => <li>{i}</li>)}</ul>
-            <a class="btn btn--primary" href="/contact/" data-open-booking="">Book a discovery call</a>
+            <a class="btn btn--primary" href="/contact/" data-open-booking="">Book a free 15-minute call</a>
           </div>
         ))}
       </div>
@@ -193,9 +194,14 @@ const schemas = [
   <CtaBand
     heading="Ready to stop dreading it?"
     text="Book a free discovery call and let's get you feeling ready for the big day."
-    ctaLabel="Book a discovery call"
+    ctaLabel="Book a free 15-minute call"
     secondaryLabel="See speech writing"
     secondaryHref="/pricing"
+  />
+
+  <CoachingEnquiry
+    heading="Enquire about coaching"
+    interests={['Wedding speech coaching', 'Not sure yet']}
   />
 </Layout>
 

@@ -6,7 +6,7 @@
  * conversion), so a coaching lead is captured and tracked on our own domain.
  * Anchor id="enquire" so page CTAs can scroll to it.
  */
-import { SITE } from '../config/site';
+import { SITE, calendlyFor } from '../config/site';
 
 interface Props {
   heading?: string;
@@ -22,11 +22,20 @@ const {
 
 const formAction = SITE.formEndpoint;
 const thankYouUrl = `${SITE.url}/thank-you`;
+// On the coaching pages the free call is booked through Calendly; the form
+// stays underneath as the "prefer to write?" backup.
+const showBooking = !!calendlyFor(Astro.url.pathname);
 ---
 <section class="section section--tint" id="enquire">
   <div class="wrap">
     <div class="enquiry-wrap measure mx-auto">
       <h2>{heading}</h2>
+      {showBooking && (
+        <div class="enquiry-book">
+          <a class="btn btn--primary" href="/contact/" data-open-booking="">Book a free 15-minute call</a>
+          <p class="enquiry-book__alt">Prefer to write? Send a message instead.</p>
+        </div>
+      )}
       <p class="lede">{intro}</p>
       <form name="coaching-enquiry" method="POST" action={formAction} class="form enquiry-form">
         <input type="hidden" name="_next" value={thankYouUrl} />
@@ -50,6 +59,8 @@ const thankYouUrl = `${SITE.url}/thank-you`;
         <input type="hidden" name="referrer" value="" />
         <input type="hidden" name="enquiry_page" value="" />
         <input type="hidden" name="gclid" value="" />
+        <input type="hidden" name="timezone" value="" />
+        <input type="hidden" name="local_time" value="" />
 
         <button class="btn btn--primary" type="submit">Send enquiry</button>
       </form>
@@ -110,6 +121,7 @@ const thankYouUrl = `${SITE.url}/thank-you`;
       e.preventDefault();
       var btn = form.querySelector('button[type="submit"]');
       if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+      try { if (window.asgsStampTime) window.asgsStampTime(form); } catch (err) {}
       fetch(form.action, {
         method: 'POST',
         body: new FormData(form),
@@ -139,6 +151,9 @@ const thankYouUrl = `${SITE.url}/thank-you`;
 <style>
   .enquiry-wrap h2 { margin-bottom: 0.3em; }
   .enquiry-wrap .lede { margin-bottom: 1.4em; }
+  .enquiry-book { margin: 0.4em 0 1.6em; }
+  .enquiry-book__alt { margin: 1.6em 0 0.4em; padding-top: 1.2em; border-top: 1px solid var(--line); font-weight: 600; }
+  @media (max-width: 600px) { .enquiry-book .btn { display: block; width: 100%; text-align: center; } }
   .enquiry-form label { display: block; margin-bottom: 16px; font-weight: 500; font-size: 0.95rem; }
   .enquiry-form input, .enquiry-form select, .enquiry-form textarea { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 1rem; background: #fff; }
   .enquiry-form input:focus, .enquiry-form select:focus, .enquiry-form textarea:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
