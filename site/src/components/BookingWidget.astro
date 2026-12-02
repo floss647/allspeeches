@@ -9,9 +9,11 @@ const adsLabel = SITE.bookingAdsLabel;
 // is a coaching enquiry, so it fires the coaching enquiry action instead.
 const coachingAdsLabel = SITE.coachingAdsLabel;
 const coachingPaths = SITE.coachingPaths as readonly string[];
-// When set, every "Book a call" trigger opens this Calendly link (popup where
-// available, otherwise a new tab) instead of the built-in Formspree modal.
-const calendlyUrl = SITE.calendlyUrl;
+// Set by Layout only on the coaching pages (SITE.calendlyPaths). When set,
+// every "Book a call" trigger on the page opens this Calendly link in a popup
+// instead of the built-in Formspree modal. Elsewhere it is '' (modal as before).
+interface Props { calendlyUrl?: string }
+const { calendlyUrl = '' } = Astro.props;
 ---
 
 {calendlyUrl && (
@@ -51,6 +53,8 @@ const calendlyUrl = SITE.calendlyUrl;
       <input type="hidden" name="referrer" value="" />
       <input type="hidden" name="enquiry_page" value="" />
       <input type="hidden" name="gclid" value="" />
+      <input type="hidden" name="timezone" value="" />
+      <input type="hidden" name="local_time" value="" />
 
       <label>Your name <input type="text" name="name" placeholder="e.g. James Smith" required /></label>
       <label>Email <input type="email" name="email" placeholder="your@email.com" required /></label>
@@ -79,6 +83,13 @@ const calendlyUrl = SITE.calendlyUrl;
   var here = location.pathname.replace(/\/+$/, '');
   var onCoachingPage = coachingPaths.some(function (p) { return here === p; });
   var convLabel = onCoachingPage && coachingAdsLabel ? coachingAdsLabel : adsLabel;
+  function getGclid() {
+    try {
+      var raw = localStorage.getItem('asgs-gclid');
+      if (raw) { var obj = JSON.parse(raw); if (obj.exp > Date.now()) return obj.v; }
+    } catch (e) {}
+    try { return (JSON.parse(sessionStorage.getItem('asgs-attribution') || '{}').gclid || ''); } catch (e) { return ''; }
+  }
 (function () {
   // Keep widget above the cookie banner when it's visible
   var widget = document.getElementById('bw-widget');
@@ -134,13 +145,6 @@ const calendlyUrl = SITE.calendlyUrl;
     var el = bwForm.querySelector('input[name="' + name + '"]');
     if (el) el.value = val;
   }
-  function getGclid() {
-    try {
-      var raw = localStorage.getItem('asgs-gclid');
-      if (raw) { var obj = JSON.parse(raw); if (obj.exp > Date.now()) return obj.v; }
-    } catch (e) {}
-    try { return (JSON.parse(sessionStorage.getItem('asgs-attribution') || '{}').gclid || ''); } catch (e) { return ''; }
-  }
   setField('landing_page', landing);
   setField('referrer', referrer || '(none / direct)');
   setField('enquiry_page', location.pathname);
@@ -175,15 +179,42 @@ const calendlyUrl = SITE.calendlyUrl;
     if (toggle) toggle.setAttribute('aria-expanded', 'false');
   }
 
-  // When a Calendly URL is configured, every "Book a call" trigger opens it
-  // (popup where the Calendly script has loaded, otherwise a new tab) instead
-  // of the built-in Formspree modal.
+  // On the coaching pages every "Book a call" trigger opens the Calendly
+  // popup (full screen on phones). UTMs from this page's URL, or failing
+  // that the visitor's first landing URL, go through to Calendly so each
+  // booking shows its source. Calendly has no gclid field, so the gclid is
+  // passed in its one spare tracking field, salesforce_uuid.
+  function calendlyLink() {
+    var u;
+    try { u = new URL(calendlyUrl); } catch (e) { return calendlyUrl; }
+    try {
+      var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+      var cur = new URLSearchParams(location.search);
+      var src = cur;
+      if (!keys.some(function (k) { return cur.get(k); })) {
+        var first = {};
+        try { first = JSON.parse(sessionStorage.getItem('asgs-attribution') || '{}'); } catch (e) {}
+        var land = first.landing || '';
+        src = new URLSearchParams(land.indexOf('?') >= 0 ? land.slice(land.indexOf('?') + 1) : '');
+      }
+      keys.forEach(function (k) { var v = src.get(k); if (v) u.searchParams.set(k, v.slice(0, 250)); });
+      var g = cur.get('gclid') || getGclid();
+      if (g) u.searchParams.set('salesforce_uuid', g.slice(0, 250));
+    } catch (e) {}
+    return u.toString();
+  }
   function openCalendly() {
-    if (window.Calendly && typeof window.Calendly.initPopupWidget === 'function') {
-      window.Calendly.initPopupWidget({ url: calendlyUrl });
-    } else {
-      window.open(calendlyUrl, '_blank', 'noopener');
-    }
+    var link = calendlyLink();
+    var tries = 0;
+    (function go() {
+      if (window.Calendly && typeof window.Calendly.initPopupWidget === 'function') {
+        window.Calendly.initPopupWidget({ url: link });
+      } else if (tries++ < 30) {
+        setTimeout(go, 100); // widget.js still loading: wait up to 3s
+      } else {
+        window.open(link, '_blank', 'noopener');
+      }
+    })();
   }
   var useCalendly = !!calendlyUrl;
 
@@ -201,6 +232,7 @@ const calendlyUrl = SITE.calendlyUrl;
     e.preventDefault();
     submit.disabled = true;
     submit.textContent = 'Sending…';
+    try { if (window.asgsStampTime) window.asgsStampTime(form); } catch (err) {}
 
     fetch('https://formspree.io/f/mkoaagyj', {
       method: 'POST',
@@ -225,19 +257,34 @@ const calendlyUrl = SITE.calendlyUrl;
       });
   });
 
-  // Fire the Google Ads conversion when a Calendly booking is completed.
-  // Calendly's popup posts a 'calendly.event_scheduled' message on booking;
-  // gtag only exists after the visitor has granted marketing consent.
-  window.addEventListener('message', function (e) {
-    if (typeof e.origin === 'string' && e.origin.indexOf('calendly.com') === -1) return;
-    if (!e.data || e.data.event !== 'calendly.event_scheduled') return;
-    if (adsId && convLabel && typeof gtag === 'function') {
-      gtag('event', 'conversion', { send_to: adsId + '/' + convLabel });
-    }
-    if (typeof gtag === 'function') {
-      gtag('event', 'coaching_call_booked', { method: 'calendly' });
-    }
-  });
+  // A completed Calendly booking (the popup posts 'calendly.event_scheduled'
+  // only once the visitor confirms a slot) fires the coaching enquiry Ads
+  // conversion and the GA4 event coaching_call_booked. Viewing the page or
+  // opening the calendar posts other messages, which are ignored. Each
+  // booking is counted once, keyed on Calendly's invitee URI.
+  if (useCalendly) {
+    var counted = {};
+    window.addEventListener('message', function (e) {
+      var ok = false;
+      try {
+        var o = new URL(e.origin);
+        ok = o.protocol === 'https:' && (o.hostname === 'calendly.com' || /\.calendly\.com$/.test(o.hostname));
+      } catch (err) {}
+      if (!ok || !e.data || e.data.event !== 'calendly.event_scheduled') return;
+      var inv = (e.data.payload && e.data.payload.invitee && e.data.payload.invitee.uri) || '';
+      var key = 'asgs-booked:' + (inv || 'no-id');
+      if (counted[key]) return;
+      try { if (inv && sessionStorage.getItem(key)) return; } catch (err) {}
+      counted[key] = true;
+      try { if (inv) sessionStorage.setItem(key, '1'); } catch (err) {}
+      if (typeof gtag !== 'function') return;
+      var txn = inv ? inv.split('/').pop() : undefined;
+      if (adsId && coachingAdsLabel) {
+        gtag('event', 'conversion', { send_to: adsId + '/' + coachingAdsLabel, transaction_id: txn });
+      }
+      gtag('event', 'coaching_call_booked', { method: 'calendly', page_path: location.pathname });
+    });
+  }
 })();
 </script>
 
