@@ -1,4 +1,4 @@
-// Geolocates prices for visitors in the United States.
+// Geolocates prices (and spelling) for visitors in the United States.
 //
 // The site is built once with UK pricing (GBP). This edge function rewrites
 // the HTML on the fly for US human visitors (by IP country), swapping every
@@ -42,6 +42,136 @@ const SCHEMA: [RegExp, string][] = [
   [/"priceRange":"££"/g, '"priceRange":"$$"'], // business price band
 ];
 
+// US spelling for US visitors (programme -> program, honour -> honor, etc.).
+// Only words people read are changed: text between tags. Tags, attributes
+// (so links such as /maid-of-honour-speech-writer/ keep working), scripts and
+// styles are left exactly as they are. Style words like "whilst", "amongst"
+// and "towards" are not spelling differences, so they stay. Add a pair here to
+// convert another word; matching is whole-word and keeps the capitalisation.
+const SPELLING: Record<string, string> = {
+  analysing: 'analyzing',
+  analyse: 'analyze',
+  analysed: 'analyzed',
+  anonymised: 'anonymized',
+  apologise: 'apologize',
+  apologises: 'apologizes',
+  apologised: 'apologized',
+  apologising: 'apologizing',
+  appetisers: 'appetizers',
+  behaviour: 'behavior',
+  behaviours: 'behaviors',
+  cancelled: 'canceled',
+  cancelling: 'canceling',
+  catalogued: 'cataloged',
+  centre: 'center',
+  centres: 'centers',
+  centred: 'centered',
+  cheque: 'check',
+  colour: 'color',
+  colours: 'colors',
+  colourful: 'colorful',
+  counselling: 'counseling',
+  crystalises: 'crystallizes',
+  customisation: 'customization',
+  customisations: 'customizations',
+  defence: 'defense',
+  demeanour: 'demeanor',
+  emphasise: 'emphasize',
+  emphasised: 'emphasized',
+  enamoured: 'enamored',
+  enquire: 'inquire',
+  enquiries: 'inquiries',
+  enquiry: 'inquiry',
+  epicentre: 'epicenter',
+  eulogising: 'eulogizing',
+  familiarise: 'familiarize',
+  favour: 'favor',
+  favours: 'favors',
+  favourite: 'favorite',
+  favourites: 'favorites',
+  flavoured: 'flavored',
+  fuelled: 'fueled',
+  fuelling: 'fueling',
+  fulfil: 'fulfill',
+  galvanise: 'galvanize',
+  grey: 'gray',
+  honour: 'honor',
+  honours: 'honors',
+  honoured: 'honored',
+  humour: 'humor',
+  immunise: 'immunize',
+  internalise: 'internalize',
+  itemised: 'itemized',
+  judgement: 'judgment',
+  judgements: 'judgments',
+  labour: 'labor',
+  labouring: 'laboring',
+  licence: 'license',
+  litre: 'liter',
+  marshalled: 'marshaled',
+  memorise: 'memorize',
+  memorised: 'memorized',
+  memorising: 'memorizing',
+  minimise: 'minimize',
+  offence: 'offense',
+  organisation: 'organization',
+  organisations: 'organizations',
+  organise: 'organize',
+  organised: 'organized',
+  organisers: 'organizers',
+  organising: 'organizing',
+  paralysed: 'paralyzed',
+  personalised: 'personalized',
+  practise: 'practice',
+  practised: 'practiced',
+  practising: 'practicing',
+  pressurised: 'pressurized',
+  programme: 'program',
+  programmes: 'programs',
+  rationalise: 'rationalize',
+  realise: 'realize',
+  realised: 'realized',
+  realises: 'realizes',
+  realising: 'realizing',
+  recognise: 'recognize',
+  recognised: 'recognized',
+  recognising: 'recognizing',
+  sabres: 'sabers',
+  savour: 'savor',
+  savouring: 'savoring',
+  socialised: 'socialized',
+  summarise: 'summarize',
+  summarising: 'summarizing',
+  synchronise: 'synchronize',
+  terrorised: 'terrorized',
+  traumatised: 'traumatized',
+  travelled: 'traveled',
+  travelling: 'traveling',
+  tranquilliser: 'tranquilizer',
+  yodelling: 'yodeling',
+  plough: 'plow',
+  ploughed: 'plowed',
+  cosy: 'cozy',
+  armoury: 'armory',
+  smouldering: 'smoldering',
+  acknowledgement: 'acknowledgment',
+  acknowledgements: 'acknowledgments',
+};
+const SPELL_RE = new RegExp('\\b(' + Object.keys(SPELLING).join('|') + ')\\b', 'gi');
+// Matches a script/style block or any tag (group 1), otherwise a run of text (group 2).
+const TAG_OR_TEXT = /(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->|<[^>]*>)|([^<]+)/gi;
+
+function matchCase(from: string, to: string): string {
+  if (from === from.toUpperCase()) return to.toUpperCase();
+  if (from[0] === from[0].toUpperCase()) return to[0].toUpperCase() + to.slice(1);
+  return to;
+}
+
+export function toUsSpelling(html: string): string {
+  return html.replace(TAG_OR_TEXT, (m, tag?: string, text?: string) =>
+    tag !== undefined ? tag : (text as string).replace(SPELL_RE, (w) => matchCase(w, SPELLING[w.toLowerCase()])));
+}
+
 // <tag ... data-usd="$X" ...>£Y  ->  <tag ... data-usd="$X" ...>$X
 const DATA_USD = /(<[a-z][a-z0-9]*\b[^>]*?\sdata-usd="([^"]+)"[^>]*>)[^<]*/gi;
 
@@ -51,7 +181,7 @@ export function toUsd(html: string): string {
   html = html.replace(DATA_USD, (_m, open: string, usd: string) => open + usd.replace(/&amp;/g, '&'));
   for (const [re, to] of TEXT) html = html.replace(re, () => to);
   for (const [re, to] of SCHEMA) html = html.replace(re, () => to);
-  return html;
+  return toUsSpelling(html);
 }
 
 export default async (request: Request, context: Context) => {
