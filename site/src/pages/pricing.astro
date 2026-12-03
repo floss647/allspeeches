@@ -10,7 +10,7 @@ import ReviewsCarousel from '../components/ReviewsCarousel.astro';
 const path = '/pricing';
 const title = 'Prices | Speech Writing from £399 & Public Speaking Coaching';
 const description =
-  'Clear, honest pricing. Bespoke speech writing from £399, and public speaking coaching at £145 for a one hour session, plus corporate training. See exactly what is included.';
+  'Clear, honest pricing. Bespoke speech writing from £399, and public speaking coaching at £155 for a one hour session, plus executive and team coaching. See exactly what is included.';
 const crumbs = [
   { name: 'Home', path: '/' },
   { name: 'Pricing', path },
@@ -65,12 +65,17 @@ const writing = [
   },
 ];
 
+/* Coaching prices mirror /speech-coaching/, /wedding-speech-coaching/ and
+   /executive-speaking-coaching/: change them there too. price/unit/sub show by
+   default; usd/usdSub show automatically for US visitors (data-usd swap). */
 const coaching = [
   {
     name: '1:1 Public Speaking Coaching',
-    price: '£145',
-    usd: '$175',
+    price: '£155',
+    usd: '$195',
     unit: 'per one hour session',
+    sub: 'Or 6 sessions for £780 (save £150) · 10 for £1,200 (save £350)',
+    usdSub: 'Or 6 sessions for $1,050 (save $120) · 10 for $1,650 (save $300)',
     blurb: 'Beat the nerves and speak with confidence, for any talk, pitch or presentation.',
     cta: 'See coaching options →',
     href: '/speech-coaching/',
@@ -85,15 +90,27 @@ const coaching = [
     href: '/wedding-speech-coaching/',
   },
   {
-    name: 'Corporate & Executive Training',
-    price: 'from £2,500',
-    usd: '$3,400',
-    unit: 'per training day',
-    blurb: 'In house workshops, leadership programmes and one to one coaching for your team.',
-    cta: 'See corporate training →',
+    name: 'Executive Presence Programme',
+    price: 'from £3,500',
+    usd: 'from $4,950',
+    unit: 'per leader',
+    sub: '1:1 for a senior leader · 8 sessions over 3 months · review of real talks and meetings between sessions',
+    blurb: 'Private coaching for a senior leader who needs to command the room.',
+    cta: 'See executive coaching →',
     href: '/executive-speaking-coaching/',
   },
-];
+  {
+    name: 'Team Workshops',
+    price: 'from £1,750',
+    usd: 'from $2,400',
+    unit: 'per half day (3.5 hours)',
+    sub: 'Full day from £2,850 · up to 12 people · on-site or online',
+    usdSub: 'Full day from $3,900 · up to 12 people · on-site or online',
+    blurb: 'Hands-on presentation skills training built around your team\'s real talks and pitches.',
+    cta: 'See team workshops →',
+    href: '/executive-speaking-coaching/#programmes',
+  },
+] as { name: string; price: string; usd: string; unit: string; sub?: string; usdSub?: string; blurb: string; cta: string; href: string }[];
 ---
 <Layout title={title} description={description} path={path} breadcrumbs={crumbs} schemas={[offer, faqPage(faqs)]}>
   <section class="hero center">
@@ -130,12 +147,13 @@ const coaching = [
       <p class="eyebrow">Public speaking coaching</p>
       <h2>Or learn to deliver it yourself</h2>
       <p class="lede measure mx-auto">One to one coaching and corporate training, priced simply. Starting points below; the right fit is agreed on a short call.</p>
-      <div class="grid grid--3 mt-2 p-grid">
+      <div class="grid grid--2 mt-2 p-grid p-grid--coaching">
         {coaching.map((t) => (
           <div class="p-card">
             <p class="eyebrow">{t.name}</p>
             <p class="p-price" data-usd={t.usd}>{t.price}</p>
             <p class="p-unit">{t.unit}</p>
+            {t.sub && <p class="p-sub" data-usd={t.usdSub}>{t.sub}</p>}
             <p class="p-blurb">{t.blurb}</p>
             <a class="btn btn--primary" href={t.href}>{t.cta}</a>
           </div>
@@ -170,6 +188,8 @@ const coaching = [
   .p-price { font-family: var(--serif); font-size: 2.4rem; color: var(--gold-dark); line-height: 1; margin: 0.1em 0 0.05em; }
   .p-unit { font-size: 0.85rem; color: var(--ink-soft); margin: 0 0 14px; }
   .p-blurb { margin: 0 0 22px; }
+  .p-sub { font-size: 0.88rem; font-weight: 600; color: var(--ink); margin: -6px 0 14px; line-height: 1.45; }
+  .p-grid--coaching { max-width: 940px; margin-inline: auto; }
   .p-card .btn { margin-top: auto; align-self: stretch; text-align: center; }
   .p-note { margin-top: 22px; color: var(--ink-soft); font-size: 0.95rem; }
 </style>
