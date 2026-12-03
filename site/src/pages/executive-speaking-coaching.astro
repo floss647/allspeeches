@@ -1,8 +1,8 @@
 ---
 /*
- * CORPORATE / TEAM TRAINING (slug kept as /executive-speaking-coaching for
- * SEO + existing links). Corporate-first: in-house team workshops and
- * leadership programmes lead; 1:1 executive coaching is secondary.
+ * EXECUTIVE & TEAM COACHING (slug kept as /executive-speaking-coaching for
+ * SEO + existing links). Leader-first: 1:1 executive coaching leads, then
+ * in-house team workshops and leadership programs.
  * Prices are "from" anchors, geolocated GBP/USD (netlify/edge-functions/geo-price.ts). Bespoke
  * quoted after a call. PRICES ARE PLACEHOLDERS. Edit the `programmes` array.
  */
@@ -19,18 +19,18 @@ import { service, faqPage, type Faq as FaqType } from '../lib/schema';
 const path = '/executive-speaking-coaching';
 const title = 'Presentation Skills & Public Speaking Training | Teams & Executives';
 const description =
-  'In-house presentation skills and public speaking training for teams and leaders. Bespoke workshops, leadership programmes and 1:1 executive coaching from Adrian Simpson, a former BBC broadcaster who has coached global CEOs. Book a call.';
+  'In-house presentation skills and public speaking training for teams and leaders. Bespoke workshops, leadership programs and 1:1 executive coaching from Adrian Simpson, a former BBC broadcaster who has coached global CEOs. Book a call.';
 const crumbs = [
   { name: 'Home', path: '/' },
   { name: 'Coaching', path: '/speech-coaching' },
-  { name: 'Corporate Training', path },
+  { name: 'Executive & Team Coaching', path },
 ];
 
 const ratingKnown = !SITE.rating.includes('[') && !SITE.reviewCount.includes('[');
 
 /* EDIT THESE PRICES. Shown as "from" anchors; final price quoted after a call.
    gbp shows by default; usd shows automatically for US visitors. Omit `usd`
-   to leave a price unswapped (e.g. the "Tailored" programme). */
+   to leave a price unswapped (e.g. the "Tailored" program). */
 const programmes = [
   {
     name: 'In-House Team Workshop',
@@ -47,10 +47,10 @@ const programmes = [
     featured: true,
   },
   {
-    name: 'Leadership Communication Programme',
+    name: 'Leadership Communication Program',
     gbp: 'Tailored',
     unit: 'multi-session, for leaders & cohorts',
-    blurb: 'A bespoke programme for leadership teams, high-potentials or a specific initiative that needs the whole group speaking well.',
+    blurb: 'A bespoke program for leadership teams, high-potentials or a specific initiative that needs the whole group speaking well.',
     items: [
       'Several sessions across weeks, shaped to your goals',
       'Message discipline, executive presence and storytelling',
@@ -76,9 +76,9 @@ const programmes = [
 ];
 
 const faqs: FaqType[] = [
-  { q: 'Who is this training for?', a: 'Teams and leaders in any organisation: sales and pitch teams, leadership groups, conference speakers, or a cohort preparing for a specific event. I also coach individual senior leaders one to one.' },
+  { q: 'Who is this training for?', a: 'Teams and leaders in any organization: sales and pitch teams, leadership groups, conference speakers, or a cohort preparing for a specific event. I also coach individual senior leaders one to one.' },
   { q: 'Is training delivered in-house or online?', a: 'Both. I run workshops at your offices anywhere in the UK, and online for distributed teams or US clients. The format is part of the proposal.' },
-  { q: 'How is it priced?', a: 'In-house team days start from £2,500 and individual executive coaching from £2,750; multi-session programmes are quoted per scope. You get a fixed, itemised proposal after a short call, so there are no surprises.' },
+  { q: 'How is it priced?', a: 'In-house team days start from £2,500 and individual executive coaching from £2,750; multi-session programs are quoted per scope. You get a fixed, itemized proposal after a short call, so there are no surprises.' },
   { q: 'How big can the group be?', a: 'Workshops work best up to around twelve people, so everyone gets hands-on practice. Larger groups can run across several sessions, or as a keynote plus breakout format.' },
   { q: 'Can you tailor it to our sector or a specific event?', a: 'Always. Every workshop is built around your people\'s real talks, pitches and presentations, in your context, never a generic script.' },
   { q: 'Do you write the talks as well as coach them?', a: 'I can. As a professional speechwriter I can develop key scripts and pitches and then coach the delivery, a rare combination most trainers can\'t offer.' },
@@ -103,16 +103,15 @@ const schemas = [
       <Breadcrumbs items={crumbs} />
       <div class="media" style="align-items:center">
         <div>
-          <p class="eyebrow">Corporate &amp; Executive Training</p>
-          <h1>Presentation skills training for your team.</h1>
+          <p class="eyebrow">Executive &amp; Team Coaching</p>
+          <h1>Executive presence and speaking coaching</h1>
           <p class="lede">
-            In-house presentation skills and public speaking training: workshops, leadership
-            programmes and one to one coaching that give your people the confidence and skill to
-            present, pitch and speak with authority. Delivered at your offices or online, built
-            around your business.
+            One to one coaching for senior leaders with a keynote, board presentation or investor
+            pitch on the line, and hands-on workshops that lift the whole team. Online or in person,
+            built around your schedule and your business.
           </p>
           <div class="btn-row mt-2">
-            <a class="btn btn--primary" href="#enquire" data-open-booking="">Book a free 15-minute call</a>
+            <a class="btn btn--primary" href={SITE.calendlyUrl} data-open-booking="">Book a free 15-minute call</a>
             <a class="btn btn--ghost" href="#programmes">View training options ↓</a>
           </div>
         </div>
@@ -122,6 +121,28 @@ const schemas = [
   </section>
 
   <FeaturedIn />
+
+  <section class="section" id="one-to-one">
+    <div class="wrap media">
+      <div>
+        <p class="eyebrow">For senior leaders</p>
+        <h2>1:1 executive coaching</h2>
+        <p>
+          Private, one to one coaching for a CEO, founder or senior leader who needs to land a
+          specific moment, or simply to speak with more authority every time they stand up.
+        </p>
+        <ul class="ticks">
+          <li><strong>Executive presence.</strong> Voice, stillness and stagecraft that read as confidence.</li>
+          <li><strong>Your message, sharpened.</strong> Script and narrative developed and rehearsed with you.</li>
+          <li><strong>High-stakes moments.</strong> Keynotes, board meetings, investor pitches and all-hands.</li>
+          <li><strong>Discreet and flexible.</strong> Online or in person, around your schedule.</li>
+        </ul>
+        <p class="exec-price"><span data-usd="from $3,750">from £2,750</span> <span class="exec-price__unit">per leader, confirmed after a short call</span></p>
+        <a class="btn btn--primary" href={SITE.calendlyUrl} data-open-booking="">Book a free 15-minute call</a>
+      </div>
+      <img src="/images/adrian-portrait.jpg" alt="Adrian Simpson, executive speaking coach" width="400" height="500" loading="lazy" style="width:100%; aspect-ratio:4/5; object-fit:cover; object-position:8% center;" />
+    </div>
+  </section>
 
   <section class="section">
     <div class="wrap media">
@@ -159,7 +180,7 @@ const schemas = [
             <p class="prog__unit">{p.unit}</p>
             <p class="prog__blurb">{p.blurb}</p>
             <ul class="ticks">{p.items.map((i) => <li>{i}</li>)}</ul>
-            <a class="btn btn--primary" href="#enquire" data-open-booking="">Book a free 15-minute call</a>
+            <a class="btn btn--primary" href={SITE.calendlyUrl} data-open-booking="">Book a free 15-minute call</a>
           </div>
         ))}
       </div>
@@ -182,7 +203,7 @@ const schemas = [
           I train teams and leaders to do the same.
         </p>
         <p>
-          For organisations that means something rare: a trainer who can help your people craft the
+          For organizations that means something rare: a trainer who can help your people craft the
           words <em>and</em> command the room, because I've had to do both.
         </p>
         {ratingKnown && (
@@ -213,14 +234,16 @@ const schemas = [
   />
 
   <CoachingEnquiry
-    heading="Enquire about team training"
-    intro="Tell me about your team and what's coming up, and I'll come straight back to you, usually the same day, with a tailored proposal."
-    interests={['Team or corporate training', 'One to one executive coaching', 'Not sure yet']}
+    heading="Inquire about executive or team coaching"
+    intro="Tell me about you or your team and what's coming up, and I'll come straight back to you, usually the same day, with a tailored proposal."
+    interests={['One to one executive coaching', 'Team or corporate training', 'Not sure yet']}
   />
 </Layout>
 
 
 <style>
+  .exec-price { font-family: var(--serif); font-size: 2rem; color: var(--gold-dark); margin: 0.6em 0 0.8em; line-height: 1.1; }
+  .exec-price__unit { display: block; font-family: var(--sans); font-size: 0.85rem; color: var(--ink-soft); margin-top: 4px; }
   .progs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: left; }
   @media (max-width: 900px) { .progs { grid-template-columns: 1fr; max-width: 460px; margin-inline: auto; } }
   .prog {
