@@ -72,18 +72,42 @@ const openAiPixelId = SITE.openAiPixelId;
     function gtag() { dataLayer.push(arguments); }
     window.gtag = gtag;
 
-    var choice = readConsent();
-    var granted = choice === 'granted';
-    var g = granted ? 'granted' : 'denied';
+    // Opt-in regions: the UK, the EEA and Switzerland. Visitors there start
+    // with consent denied and see the banner. Everywhere else (including the
+    // US) consent starts granted and the banner is hidden; anyone can still
+    // change their choice via "Cookie settings" in the footer.
+    var OPT_IN = ['GB', 'CH',
+      'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE',
+      'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+      'IS', 'LI', 'NO'];
+    // Country comes from the Netlify edge function (data-country on <html>).
+    // Unknown country (e.g. the edge didn't run) is treated as opt-in: banner
+    // shown and nothing non-essential until the visitor accepts.
+    var country = (document.documentElement.getAttribute('data-country') || '').toUpperCase();
+    var optInRegion = !country || OPT_IN.indexOf(country) >= 0;
 
-    // Consent Mode v2 (advanced): the tag loads for everyone, but stays
-    // cookieless and ad-redacted until consent is granted. GA4 still collects
-    // (cookieless/modelled) data from non-consenting visitors, so reports
-    // populate; full data once a visitor accepts.
-    gtag('consent', 'default', {
-      ad_storage: g, ad_user_data: g, ad_personalization: g, analytics_storage: g,
-      functionality_storage: 'granted', security_storage: 'granted',
-    });
+    var choice = readConsent();
+    // An explicit choice always wins; otherwise the regional default applies.
+    var granted = choice === 'granted' || (choice !== 'denied' && !optInRegion);
+
+    function consentAll(v) {
+      return { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v,
+        functionality_storage: 'granted', security_storage: 'granted' };
+    }
+
+    // Consent Mode v2 (advanced): the tag loads for everyone. In the opt-in
+    // regions it stays cookieless and ad-redacted until consent is granted;
+    // GA4 still collects cookieless/modelled data there so reports populate.
+    if (choice === 'granted' || choice === 'denied') {
+      gtag('consent', 'default', consentAll(choice));
+    } else {
+      // Region-specific default first; Google applies it by the visitor's
+      // location, and the region-less default covers everyone else.
+      var regional = consentAll('denied');
+      regional.region = OPT_IN;
+      gtag('consent', 'default', regional);
+      gtag('consent', 'default', consentAll('granted'));
+    }
     gtag('set', 'url_passthrough', true);
     gtag('set', 'ads_data_redaction', !granted);
 
@@ -126,7 +150,7 @@ const openAiPixelId = SITE.openAiPixelId;
     var banner = document.getElementById('cookie-banner');
     function showBanner() { if (banner) banner.hidden = false; }
     function hideBanner() { if (banner) banner.hidden = true; }
-    if (choice !== 'granted' && choice !== 'denied') showBanner();
+    if (choice !== 'granted' && choice !== 'denied' && optInRegion) showBanner();
 
     document.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-cc]');
