@@ -24,10 +24,12 @@ import type { Config, Context } from 'https://edge.netlify.com';
 // in the replacement is always literal.
 const TEXT: [RegExp, string][] = [
   [/£399/g, '$485'], // bespoke speech (wedding, eulogy, review)
-  [/£2,500/g, '$3,400'], // corporate team training day (from)
-  [/£2,750/g, '$3,750'], // individual executive coaching (from)
+  [/£3,500/g, '$4,950'], // Executive Presence Programme (from)
+  [/£2,850/g, '$3,900'], // full-day team workshop (from)
+  [/£1,750/g, '$2,400'], // half-day team workshop (from)
   [/£499/g, '$599'], // after-dinner speech (from)
-  [/£145/g, '$175'], // one hour coaching session (search descriptions, pricing intro)
+  [/£155/g, '$195'], // 1:1 public speaking coaching, one hour session
+  [/£145/g, '$175'], // wedding & occasion coaching, one hour session
 ];
 
 // JSON-LD offer swaps (compact form emitted by JSON.stringify). Matching the
@@ -36,9 +38,10 @@ const TEXT: [RegExp, string][] = [
 const SCHEMA: [RegExp, string][] = [
   [/"price":"399","priceCurrency":"GBP"/g, '"price":"485","priceCurrency":"USD"'],
   [/"price":"499","priceCurrency":"GBP"/g, '"price":"599","priceCurrency":"USD"'],
-  [/"price":"145","priceCurrency":"GBP"/g, '"price":"175","priceCurrency":"USD"'], // coaching hour
+  [/"price":"155","priceCurrency":"GBP"/g, '"price":"195","priceCurrency":"USD"'], // 1:1 coaching hour
+  [/"price":"145","priceCurrency":"GBP"/g, '"price":"175","priceCurrency":"USD"'], // wedding coaching hour
   [/"price":"95","priceCurrency":"GBP"/g, '"price":"120","priceCurrency":"USD"'], // young speakers session
-  [/"price":"2500","priceCurrency":"GBP"/g, '"price":"3400","priceCurrency":"USD"'], // team training day
+  [/"price":"1750","priceCurrency":"GBP"/g, '"price":"2400","priceCurrency":"USD"'], // executive & team coaching (from)
   [/"priceRange":"££"/g, '"priceRange":"$$"'], // business price band
 ];
 

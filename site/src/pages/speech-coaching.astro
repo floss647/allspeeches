@@ -19,7 +19,7 @@ import { service, faqPage, type Faq as FaqType } from '../lib/schema';
 const path = '/speech-coaching';
 const title = 'Public Speaking Coaching | 1:1 with Adrian Simpson';
 const description =
-  'One to one public speaking coaching to beat the nerves and speak with confidence, from Adrian Simpson, a former BBC broadcaster and one of the world\'s most reviewed speechwriters. One hour sessions at £145, or less in a 6 or 10 session package. Book a discovery call.';
+  'One to one public speaking coaching to beat the nerves and speak with confidence, from Adrian Simpson, a former BBC broadcaster and one of the world\'s most reviewed speechwriters. One hour sessions at £155, or less in a 6 or 10 session package. Book a discovery call.';
 const crumbs = [
   { name: 'Home', path: '/' },
   { name: 'Public Speaking Coaching', path },
@@ -27,13 +27,17 @@ const crumbs = [
 
 const ratingKnown = !SITE.rating.includes('[') && !SITE.reviewCount.includes('[');
 
-/* EDIT THESE PRICES. gbp shows by default; usd (and usdUnit, where set) show
-   automatically for US visitors. USD = $175 an hour x the hours in the package. */
+/* EDIT THESE PRICES. gbp/unit show by default; usd/usdUnit show automatically
+   for US visitors (netlify/edge-functions/geo-price.ts swaps any [data-usd]).
+   Single £155 / $195. Savings are against buying single sessions:
+   6 x £155 = £930 (save £150), 10 x £155 = £1,550 (save £350);
+   6 x $195 = $1,170 (save $120), 10 x $195 = $1,950 (save $300).
+   `badge` shows a label on the card. */
 const tiers = [
   {
     name: 'Single Session',
-    gbp: '£145',
-    usd: '$175',
+    gbp: '£155',
+    usd: '$195',
     unit: 'one hour, one to one, online',
     blurb: 'Ideal for a specific talk, presentation or interview, or to try it out.',
     items: [
@@ -48,8 +52,8 @@ const tiers = [
     name: '6 Sessions',
     gbp: '£780',
     usd: '$1,050',
-    unit: '£130 an hour',
-    usdUnit: '$175 an hour',
+    unit: '£130 a session · save £150',
+    usdUnit: '$175 a session · save $120',
     blurb: 'From nerves and mindset to structure and delivery, with rehearsal and feedback throughout.',
     items: [
       'Six one hour sessions shaped around your goals',
@@ -58,13 +62,14 @@ const tiers = [
       'The confidence to speak well in any room',
     ],
     featured: true,
+    badge: 'Most popular',
   },
   {
     name: '10 Sessions',
     gbp: '£1,200',
-    usd: '$1,750',
-    unit: '£120 an hour',
-    usdUnit: '$175 an hour',
+    usd: '$1,650',
+    unit: '£120 a session · save £350',
+    usdUnit: '$165 a session · save $300',
     blurb: 'A lasting change in how you speak, or intensive preparation for a keynote, pitch or interview.',
     items: [
       'Ten one hour sessions at your pace',
@@ -73,6 +78,7 @@ const tiers = [
       'You walk in ready, not just prepared',
     ],
     featured: false,
+    badge: 'Best value',
   },
 ];
 
@@ -92,7 +98,7 @@ const schemas = [
     path,
     description,
     withPrice: true,
-    price: '145',
+    price: '155',
   }),
   faqPage(faqs),
 ];
@@ -148,7 +154,7 @@ const schemas = [
         <h2>How it works</h2>
         <ol class="steps">
           <li><strong>Book a discovery call.</strong> A free, no obligation chat about your goal.</li>
-          <li><strong>We choose the right option.</strong> A single session, a program, or focused prep for one big talk.</li>
+          <li><strong>We choose the right option.</strong> A single session, a programme, or focused prep for one big talk.</li>
           <li><strong>We work one to one.</strong> Online, at your pace, until you're ready.</li>
         </ol>
       </div>
@@ -163,7 +169,7 @@ const schemas = [
       <div class="tiers mt-2">
         {tiers.map((t) => (
           <div class={`tier${t.featured ? ' tier--featured' : ''}`}>
-            {t.featured && <span class="tier__badge">Most popular</span>}
+            {t.badge && <span class="tier__badge">{t.badge}</span>}
             <p class="eyebrow">{t.name}</p>
             <p class="tier__price" data-usd={t.usd}>{t.gbp}</p>
             <p class="tier__unit" data-usd={t.usdUnit}>{t.unit}</p>
@@ -222,7 +228,7 @@ const schemas = [
   />
 
   <CoachingEnquiry
-    heading="Inquire about coaching"
+    heading="Enquire about coaching"
     intro="Tell me a little about what you need and I will come straight back to you, usually the same day. No obligation, just a friendly reply."
   />
 </Layout>

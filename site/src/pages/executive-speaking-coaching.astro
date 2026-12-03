@@ -2,7 +2,7 @@
 /*
  * EXECUTIVE & TEAM COACHING (slug kept as /executive-speaking-coaching for
  * SEO + existing links). Leader-first: 1:1 executive coaching leads, then
- * in-house team workshops and leadership programs.
+ * in-house team workshops and leadership programmes.
  * Prices are "from" anchors, geolocated GBP/USD (netlify/edge-functions/geo-price.ts). Bespoke
  * quoted after a call. PRICES ARE PLACEHOLDERS. Edit the `programmes` array.
  */
@@ -19,7 +19,7 @@ import { service, faqPage, type Faq as FaqType } from '../lib/schema';
 const path = '/executive-speaking-coaching';
 const title = 'Presentation Skills & Public Speaking Training | Teams & Executives';
 const description =
-  'In-house presentation skills and public speaking training for teams and leaders. Bespoke workshops, leadership programs and 1:1 executive coaching from Adrian Simpson, a former BBC broadcaster who has coached global CEOs. Book a call.';
+  'In-house presentation skills and public speaking training for teams and leaders. Bespoke workshops, leadership programmes and 1:1 executive coaching from Adrian Simpson, a former BBC broadcaster who has coached global CEOs. Book a call.';
 const crumbs = [
   { name: 'Home', path: '/' },
   { name: 'Coaching', path: '/speech-coaching' },
@@ -29,14 +29,31 @@ const crumbs = [
 const ratingKnown = !SITE.rating.includes('[') && !SITE.reviewCount.includes('[');
 
 /* EDIT THESE PRICES. Shown as "from" anchors; final price quoted after a call.
-   gbp shows by default; usd shows automatically for US visitors. Omit `usd`
-   to leave a price unswapped (e.g. the "Tailored" program). */
+   gbp/unit/sub show by default; usd (and usdSub, where set) show automatically
+   for US visitors. Omit `usd` to leave a price unswapped (e.g. "Tailored").
+   No single-session price on this page: single sessions are "ask on the call".
+   Order is leader-first: the 1:1 programme, then team workshops. */
 const programmes = [
   {
+    name: 'Executive Presence Programme',
+    gbp: 'from £3,500',
+    usd: 'from $4,950',
+    unit: 'per leader',
+    sub: '1:1 for a senior leader · 8 sessions over 3 months · review of real talks and meetings between sessions',
+    blurb: 'Private coaching for a senior leader who needs to command the room, from the boardroom to the main stage.',
+    items: [
+      'Eight one to one sessions over three months',
+      'Review of your real talks and meetings between sessions',
+      'Executive presence, voice and stagecraft',
+      'Discreet, flexible, built around your schedule',
+    ],
+  },
+  {
     name: 'In-House Team Workshop',
-    gbp: 'from £2,500',
-    usd: 'from $3,400',
-    unit: 'per training day, for your team',
+    gbp: 'from £2,850',
+    usd: 'from $3,900',
+    unit: 'per full day',
+    sub: 'Up to 12 people · on-site or online',
     blurb: 'A hands-on training day that lifts your whole team, built around the talks and pitches they actually give.',
     items: [
       'A full day built around your team and their real presentations',
@@ -44,41 +61,40 @@ const programmes = [
       'Delivered at your offices or online',
       'Everyone leaves with tools they can use the next morning',
     ],
-    featured: true,
+    badge: 'Most requested',
   },
   {
-    name: 'Leadership Communication Program',
+    name: 'Half-Day Team Workshop',
+    gbp: 'from £1,750',
+    usd: 'from $2,400',
+    unit: 'per half day',
+    sub: 'Up to 12 people · 3.5 hours · on-site or online',
+    blurb: 'A focused half day on the skill your team needs most, from pitching to handling tough questions.',
+    items: [
+      'Three and a half hours built around your team\'s real presentations',
+      'One clear focus, agreed with you beforehand',
+      'Delivered at your offices or online',
+      'Practical tools they can use the same week',
+    ],
+  },
+  {
+    name: 'Leadership Communication Programme',
     gbp: 'Tailored',
     unit: 'multi-session, for leaders & cohorts',
-    blurb: 'A bespoke program for leadership teams, high-potentials or a specific initiative that needs the whole group speaking well.',
+    blurb: 'A bespoke programme for leadership teams, high-potentials or a specific initiative that needs the whole group speaking well.',
     items: [
       'Several sessions across weeks, shaped to your goals',
       'Message discipline, executive presence and storytelling',
       'Built around your sector and your real high-stakes moments',
       'A clear before-and-after on the presentations that matter',
     ],
-    featured: false,
   },
-  {
-    name: '1:1 Executive Coaching',
-    gbp: 'from £2,750',
-    usd: 'from $3,750',
-    unit: 'for an individual senior leader',
-    blurb: 'Private coaching for a single leader with a keynote, pitch or board presentation on the line.',
-    items: [
-      'One to one coaching around a specific talk or all-round skill',
-      'Script and narrative developed and rehearsed with you',
-      'Executive presence, voice and stagecraft',
-      'Discreet, flexible, built around your schedule',
-    ],
-    featured: false,
-  },
-];
+] as { name: string; gbp: string; usd?: string; unit: string; sub?: string; blurb: string; items: string[]; badge?: string }[];
 
 const faqs: FaqType[] = [
-  { q: 'Who is this training for?', a: 'Teams and leaders in any organization: sales and pitch teams, leadership groups, conference speakers, or a cohort preparing for a specific event. I also coach individual senior leaders one to one.' },
+  { q: 'Who is this training for?', a: 'Teams and leaders in any organisation: sales and pitch teams, leadership groups, conference speakers, or a cohort preparing for a specific event. I also coach individual senior leaders one to one.' },
   { q: 'Is training delivered in-house or online?', a: 'Both. I run workshops at your offices anywhere in the UK, and online for distributed teams or US clients. The format is part of the proposal.' },
-  { q: 'How is it priced?', a: 'In-house team days start from £2,500 and individual executive coaching from £2,750; multi-session programs are quoted per scope. You get a fixed, itemized proposal after a short call, so there are no surprises.' },
+  { q: 'How is it priced?', a: 'Team workshops start from £1,750 for a half day and £2,850 for a full day, and the Executive Presence Programme from £3,500; multi-session programmes for leadership groups are quoted per scope. Single sessions are available, ask on the call. You get a fixed, itemised proposal after a short call, so there are no surprises.' },
   { q: 'How big can the group be?', a: 'Workshops work best up to around twelve people, so everyone gets hands-on practice. Larger groups can run across several sessions, or as a keynote plus breakout format.' },
   { q: 'Can you tailor it to our sector or a specific event?', a: 'Always. Every workshop is built around your people\'s real talks, pitches and presentations, in your context, never a generic script.' },
   { q: 'Do you write the talks as well as coach them?', a: 'I can. As a professional speechwriter I can develop key scripts and pitches and then coach the delivery, a rare combination most trainers can\'t offer.' },
@@ -92,7 +108,7 @@ const schemas = [
     path,
     description,
     withPrice: true,
-    price: '2500',
+    price: '1750',
   }),
   faqPage(faqs),
 ];
@@ -137,7 +153,7 @@ const schemas = [
           <li><strong>High-stakes moments.</strong> Keynotes, board meetings, investor pitches and all-hands.</li>
           <li><strong>Discreet and flexible.</strong> Online or in person, around your schedule.</li>
         </ul>
-        <p class="exec-price"><span data-usd="from $3,750">from £2,750</span> <span class="exec-price__unit">per leader, confirmed after a short call</span></p>
+        <p class="exec-price"><span data-usd="from $4,950">from £3,500</span> <span class="exec-price__unit">Executive Presence Programme: 8 sessions over 3 months, confirmed after a short call. Single sessions available, ask on the call.</span></p>
         <a class="btn btn--primary" href={SITE.calendlyUrl} data-open-booking="">Book a free 15-minute call</a>
       </div>
       <img src="/images/adrian-portrait.jpg" alt="Adrian Simpson, executive speaking coach" width="400" height="500" loading="lazy" style="width:100%; aspect-ratio:4/5; object-fit:cover; object-position:8% center;" />
@@ -173,11 +189,12 @@ const schemas = [
       <p class="lede measure mx-auto">A starting point for every kind of engagement. Your exact scope, format and price are confirmed in a fixed proposal after a short call.</p>
       <div class="progs mt-2">
         {programmes.map((p) => (
-          <div class={`prog${p.featured ? ' prog--featured' : ''}`}>
-            {p.featured && <span class="prog__badge">Most requested</span>}
+          <div class={`prog${p.badge ? ' prog--featured' : ''}`}>
+            {p.badge && <span class="prog__badge">{p.badge}</span>}
             <p class="eyebrow">{p.name}</p>
             <p class="prog__price" data-usd={p.usd}>{p.gbp}</p>
             <p class="prog__unit">{p.unit}</p>
+            {p.sub && <p class="prog__sub">{p.sub}</p>}
             <p class="prog__blurb">{p.blurb}</p>
             <ul class="ticks">{p.items.map((i) => <li>{i}</li>)}</ul>
             <a class="btn btn--primary" href={SITE.calendlyUrl} data-open-booking="">Book a free 15-minute call</a>
@@ -203,7 +220,7 @@ const schemas = [
           I train teams and leaders to do the same.
         </p>
         <p>
-          For organizations that means something rare: a trainer who can help your people craft the
+          For organisations that means something rare: a trainer who can help your people craft the
           words <em>and</em> command the room, because I've had to do both.
         </p>
         {ratingKnown && (
@@ -234,7 +251,7 @@ const schemas = [
   />
 
   <CoachingEnquiry
-    heading="Inquire about executive or team coaching"
+    heading="Enquire about executive or team coaching"
     intro="Tell me about you or your team and what's coming up, and I'll come straight back to you, usually the same day, with a tailored proposal."
     interests={['One to one executive coaching', 'Team or corporate training', 'Not sure yet']}
   />
@@ -244,7 +261,8 @@ const schemas = [
 <style>
   .exec-price { font-family: var(--serif); font-size: 2rem; color: var(--gold-dark); margin: 0.6em 0 0.8em; line-height: 1.1; }
   .exec-price__unit { display: block; font-family: var(--sans); font-size: 0.85rem; color: var(--ink-soft); margin-top: 4px; }
-  .progs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: left; }
+  .progs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 20px; text-align: left; max-width: 940px; margin-inline: auto; }
+  .prog__sub { font-size: 0.85rem; color: var(--ink); font-weight: 600; margin: -6px 0 12px; line-height: 1.45; }
   @media (max-width: 900px) { .progs { grid-template-columns: 1fr; max-width: 460px; margin-inline: auto; } }
   .prog {
     position: relative;
