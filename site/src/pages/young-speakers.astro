@@ -48,11 +48,12 @@ const steps = [
 ];
 
 /* Parents: fixed one-hour session prices. gbp shows by default; usd shows for
-   US visitors (netlify/edge-functions/geo-price.ts). USD = $120 an hour x the hours. */
+   US visitors (netlify/edge-functions/geo-price.ts). US packages are discounted like the UK ones (UK £95 -> £85 -> £80 an hour;
+   US $120 -> $105 -> $100 an hour). */
 const tiers = [
   { name: 'Single session', gbp: '£95', usd: '$120', perHour: '', blurb: 'One hour. Ideal for a speech, audition or interview coming up.', featured: false },
-  { name: '6 sessions', gbp: '£510', usd: '$720', perHour: '£85 an hour', usdHour: '$120 an hour', blurb: 'Six hours to build real, lasting confidence.', featured: true },
-  { name: '10 sessions', gbp: '£800', usd: '$1,200', perHour: '£80 an hour', usdHour: '$120 an hour', blurb: 'For steady progress over a term or longer.', featured: false },
+  { name: '6 sessions', gbp: '£510', usd: '$630', perHour: '£85 an hour', usdHour: '$105 an hour', blurb: 'Six hours to build real, lasting confidence.', featured: true },
+  { name: '10 sessions', gbp: '£800', usd: '$1,000', perHour: '£80 an hour', usdHour: '$100 an hour', blurb: 'For steady progress over a term or longer.', featured: false },
 ];
 
 /* Schools: carried over from the old Schools & Sixth Forms page. */
