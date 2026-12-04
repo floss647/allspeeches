@@ -19,7 +19,7 @@ import { service, faqPage, type Faq as FaqType } from '../lib/schema';
 const path = '/speech-coaching';
 const title = 'Public Speaking Coaching | 1:1 with Adrian Simpson';
 const description =
-  'One to one public speaking coaching to beat the nerves and speak with confidence, from Adrian Simpson, a former BBC broadcaster and one of the world\'s most reviewed speechwriters. One hour sessions at £155, or less in a 6 or 10 session package. Book a discovery call.';
+  'One to one public speaking coaching to beat the nerves and speak with confidence, from Adrian Simpson, a former BBC broadcaster and one of the world\'s most reviewed speechwriters. One hour sessions at £199, or less in a 6 or 10 session package. Book a discovery call.';
 const crumbs = [
   { name: 'Home', path: '/' },
   { name: 'Public Speaking Coaching', path },
@@ -29,15 +29,15 @@ const ratingKnown = !SITE.rating.includes('[') && !SITE.reviewCount.includes('['
 
 /* EDIT THESE PRICES. gbp/unit show by default; usd/usdUnit show automatically
    for US visitors (netlify/edge-functions/geo-price.ts swaps any [data-usd]).
-   Single £155 / $195. Savings are against buying single sessions:
-   6 x £155 = £930 (save £150), 10 x £155 = £1,550 (save £350);
-   6 x $195 = $1,170 (save $120), 10 x $195 = $1,950 (save $300).
+   Single £199 / $250. Savings are against buying single sessions:
+   6 x £199 = £1,194 (save £119), 10 x £199 = £1,990 (save £300);
+   6 x $250 = $1,500 (save $150), 10 x $250 = $2,500 (save $400).
    `badge` shows a label on the card. */
 const tiers = [
   {
     name: 'Single Session',
-    gbp: '£155',
-    usd: '$195',
+    gbp: '£199',
+    usd: '$250',
     unit: 'one hour, one to one, online',
     blurb: 'Ideal for a specific talk, presentation or interview, or to try it out.',
     items: [
@@ -50,10 +50,10 @@ const tiers = [
   },
   {
     name: '6 Sessions',
-    gbp: '£780',
-    usd: '$1,050',
-    unit: '£130 a session · save £150',
-    usdUnit: '$175 a session · save $120',
+    gbp: '£1,075',
+    usd: '$1,350',
+    unit: '£179 a session · save £119',
+    usdUnit: '$225 a session · save $150',
     blurb: 'From nerves and mindset to structure and delivery, with rehearsal and feedback throughout.',
     items: [
       'Six one hour sessions shaped around your goals',
@@ -66,10 +66,10 @@ const tiers = [
   },
   {
     name: '10 Sessions',
-    gbp: '£1,200',
-    usd: '$1,650',
-    unit: '£120 a session · save £350',
-    usdUnit: '$165 a session · save $300',
+    gbp: '£1,690',
+    usd: '$2,100',
+    unit: '£169 a session · save £300',
+    usdUnit: '$210 a session · save $400',
     blurb: 'A lasting change in how you speak, or intensive preparation for a keynote, pitch or interview.',
     items: [
       'Ten one hour sessions at your pace',
@@ -98,7 +98,7 @@ const schemas = [
     path,
     description,
     withPrice: true,
-    price: '155',
+    price: '199',
   }),
   faqPage(faqs),
 ];

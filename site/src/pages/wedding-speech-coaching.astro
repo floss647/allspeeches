@@ -19,7 +19,7 @@ import { service, faqPage, type Faq as FaqType } from '../lib/schema';
 const path = '/wedding-speech-coaching';
 const title = 'Wedding Speech Coaching | Beat the Nerves & Deliver With Confidence';
 const description =
-  'One to one wedding speech coaching for best men, grooms, fathers of the bride and maids of honour. Calm the nerves, master delivery and own the room. One hour delivery session £145. Book a discovery call.';
+  'One to one wedding speech coaching for best men, grooms, fathers of the bride and maids of honour. Calm the nerves, master delivery and own the room. One hour delivery session £199. Book a discovery call.';
 const crumbs = [
   { name: 'Home', path: '/' },
   { name: 'Coaching', path: '/speech-coaching' },
@@ -29,12 +29,12 @@ const crumbs = [
 const ratingKnown = !SITE.rating.includes('[') && !SITE.reviewCount.includes('[');
 
 /* EDIT THESE PRICES. gbp shows by default; usd shows automatically for US visitors.
-   USD = $175 an hour x hours; Write + Deliver is $799 (writing plus two hours). */
+   USD = $250 an hour; Write + Deliver is $985 (writing plus two hours); Nerve Free is 4 hours at $225. */
 const tiers = [
   {
     name: 'Speech Delivery Session',
-    gbp: '£145',
-    usd: '$175',
+    gbp: '£199',
+    usd: '$250',
     unit: 'one hour session',
     blurb: 'One hour of rehearsal with feedback on pace, pauses, timing and nerves.',
     items: [
@@ -47,8 +47,8 @@ const tiers = [
   },
   {
     name: 'Write + Deliver',
-    gbp: '£649',
-    usd: '$799',
+    gbp: '£795',
+    usd: '$985',
     unit: 'writing plus two one hour sessions',
     blurb: 'Your speech written from scratch (normally £399) plus two one hour coaching sessions.',
     items: [
@@ -61,8 +61,8 @@ const tiers = [
   },
   {
     name: 'Nerve Free Speaker',
-    gbp: '£540',
-    usd: '$700',
+    gbp: '£720',
+    usd: '$900',
     unit: 'four one hour sessions',
     blurb: 'Four one hour sessions in the weeks before the day.',
     items: [
@@ -92,7 +92,7 @@ const schemas = [
     path,
     description,
     withPrice: true,
-    price: '145',
+    price: '199',
   }),
   faqPage(faqs),
 ];

@@ -28,8 +28,11 @@ const TEXT: [RegExp, string][] = [
   [/£2,850/g, '$3,900'], // full-day team workshop (from)
   [/£1,750/g, '$2,400'], // half-day team workshop (from)
   [/£499/g, '$599'], // after-dinner speech (from)
-  [/£155/g, '$195'], // 1:1 public speaking coaching, one hour session
-  [/£145/g, '$175'], // wedding & occasion coaching, one hour session
+  [/£199/g, '$250'], // 1:1 coaching (public speaking and wedding), one hour session
+  [/£1,075/g, '$1,350'], // 6 coaching sessions
+  [/£1,690/g, '$2,100'], // 10 coaching sessions
+  [/£795/g, '$985'], // Write + Deliver
+  [/£720/g, '$900'], // Nerve Free Speaker (4 sessions)
 ];
 
 // JSON-LD offer swaps (compact form emitted by JSON.stringify). Matching the
@@ -38,8 +41,7 @@ const TEXT: [RegExp, string][] = [
 const SCHEMA: [RegExp, string][] = [
   [/"price":"399","priceCurrency":"GBP"/g, '"price":"485","priceCurrency":"USD"'],
   [/"price":"499","priceCurrency":"GBP"/g, '"price":"599","priceCurrency":"USD"'],
-  [/"price":"155","priceCurrency":"GBP"/g, '"price":"195","priceCurrency":"USD"'], // 1:1 coaching hour
-  [/"price":"145","priceCurrency":"GBP"/g, '"price":"175","priceCurrency":"USD"'], // wedding coaching hour
+  [/"price":"199","priceCurrency":"GBP"/g, '"price":"250","priceCurrency":"USD"'], // 1:1 / wedding coaching hour
   [/"price":"95","priceCurrency":"GBP"/g, '"price":"120","priceCurrency":"USD"'], // young speakers session
   [/"price":"1750","priceCurrency":"GBP"/g, '"price":"2400","priceCurrency":"USD"'], // executive & team coaching (from)
   [/"priceRange":"££"/g, '"priceRange":"$$"'], // business price band
