@@ -193,13 +193,19 @@ export default async (request: Request, context: Context) => {
   const type = response.headers.get('content-type') || '';
   if (!type.includes('text/html')) return response;
 
-  const country = context.geo?.country?.code;
+  const country = (context.geo?.country?.code || '').toUpperCase();
   const ua = request.headers.get('user-agent') || '';
 
-  // Only US human visitors get the converted version.
-  if (country !== 'US' || BOT.test(ua)) return response;
+  // Crawlers always get the UK build untouched (protects UK rankings).
+  if (BOT.test(ua) || !/^[A-Z]{2}$/.test(country)) return response;
 
-  const html = toUsd(await response.text());
+  let html = await response.text();
+  // Only US human visitors get dollar prices and American spelling.
+  if (country === 'US') html = toUsd(html);
+  // Every human visitor's country goes on <html data-country="..">, so the
+  // cookie banner and consent defaults know whether this is an opt-in region
+  // (UK / EEA / Switzerland) or not (see src/components/CookieConsent.astro).
+  html = html.replace(/<html\b/i, `<html data-country="${country}"`);
 
   const headers = new Headers(response.headers);
   headers.delete('content-length');
