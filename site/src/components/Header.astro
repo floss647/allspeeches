@@ -40,12 +40,17 @@ const coaching = [
   ['/young-speakers/', 'Young Speakers (8 to 18)'],
 ];
 const isCorporate = business.some(([href]) => isActive(href as string));
+const miniLabel = isCorporate ? 'Enquire' : calendlyFor(path) ? 'Book a call' : 'Get started';
 ---
 <header class="site-header">
   <div class="wrap site-header__inner">
     <a href="/" class="brand" aria-label={`${SITE.shortName} home`}>
       <img src="/images/logo-gold.png" alt={`${SITE.shortName} logo`} width="400" height="57" />
     </a>
+
+    <!-- Phones and tablets: the menu folds into the burger, so once the
+         visitor scrolls past the top a compact CTA appears in the bar. -->
+    <a class="btn btn--primary nav__mini" href={ctaHref} data-open-booking="" tabindex="-1" aria-hidden="true">{miniLabel}</a>
 
     <input type="checkbox" id="nav-toggle" class="nav-toggle" />
     <label for="nav-toggle" class="nav-burger" aria-label="Toggle menu"><span></span></label>
@@ -111,6 +116,7 @@ const isCorporate = business.some(([href]) => isActive(href as string));
   .sub a:hover { background: var(--paper-2); color: var(--gold-dark); }
   .nav__cta { margin-left: 6px; padding: 9px 16px; white-space: nowrap; font-size: 0.92rem; }
   .nav-toggle, .nav-burger { display: none; }
+  .nav__mini { display: none; }
 
   /* Just above the burger breakpoint the full menu is slightly wider than the
      window; tighten the item spacing so nothing scrolls sideways. */
@@ -131,5 +137,40 @@ const isCorporate = business.some(([href]) => isActive(href as string));
     .sub { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: none; padding: 0 0 0 12px; margin: 2px 0 8px; }
     .has-sub > .nav__link { color: var(--gold-dark); }
     .nav__cta { margin: 10px 0 0; text-align: center; }
+
+    .nav__mini { display: inline-flex; margin-left: auto; padding: 8px 14px; font-size: 0.88rem; white-space: nowrap; line-height: 1.2; box-shadow: none;
+      opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s; }
+    .site-header.is-scrolled .nav__mini { opacity: 1; visibility: visible; transform: none; }
+    .site-header__inner { gap: 14px; }
+  }
+  @media (max-width: 420px) {
+    .site-header__inner { gap: 10px; }
+    .nav__mini { padding: 7px 11px; font-size: 0.82rem; }
+    .brand img { transition: height 0.2s ease; }
+    .site-header.is-scrolled .brand img { height: 24px; }
+  }
+  @media (max-width: 340px) {
+    .site-header.is-scrolled .brand img { height: 19px; }
   }
 </style>
+
+<script is:inline>
+  (function () {
+    var h = document.querySelector('.site-header');
+    if (!h) return;
+    var mini = h.querySelector('.nav__mini');
+    var on = null;
+    function update() {
+      var s = window.scrollY > 360;
+      if (s === on) return;
+      on = s;
+      h.classList.toggle('is-scrolled', s);
+      if (mini) {
+        if (s) { mini.removeAttribute('tabindex'); mini.removeAttribute('aria-hidden'); }
+        else { mini.setAttribute('tabindex', '-1'); mini.setAttribute('aria-hidden', 'true'); }
+      }
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  })();
+</script>
