@@ -234,6 +234,10 @@ const reviewsKnown = !SITE.reviewCount.includes('[');
   .coaching-band .path-card h3 { margin: 0.2em 0 0.4em; }
   .coaching-band .path-card p { margin-bottom: 22px; }
   .coaching-band .path-card .btn { margin-top: auto; align-self: flex-start; }
+  @media (max-width: 360px) {
+    .coaching-band .path-card { padding: 22px; }
+    .coaching-band .path-card .btn { white-space: normal; text-align: center; }
+  }
   .group-title { margin-top: 40px; font-size: 1.5rem; }
   .group-title--business { margin-top: 64px; }
   .group-intro { color: var(--ink-soft); margin-top: 6px; }
