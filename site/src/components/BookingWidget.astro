@@ -1,14 +1,6 @@
 ---
 import { SITE } from '../config/site';
 const formEndpoint = SITE.formEndpoint;
-// Every "book a call" is a discovery-call booking, so it fires the dedicated
-// Book appointment conversion action, never the £399 speechwriting one.
-const adsId = SITE.bookingAdsId;
-const adsLabel = SITE.bookingAdsLabel;
-// On a coaching page (SITE.coachingPaths, e.g. /young-speakers), a call request
-// is a coaching enquiry, so it fires the coaching enquiry action instead.
-const coachingAdsLabel = SITE.coachingAdsLabel;
-const coachingPaths = SITE.coachingPaths as readonly string[];
 // Set by Layout only on the coaching pages (SITE.calendlyPaths). When set,
 // every "Book a call" trigger on the page opens this Calendly link in a popup
 // instead of the built-in Formspree modal. Elsewhere it is '' (modal as before).
@@ -52,7 +44,8 @@ const { calendlyUrl = '' } = Astro.props;
       <input type="hidden" name="landing_page" value="" />
       <input type="hidden" name="referrer" value="" />
       <input type="hidden" name="enquiry_page" value="" />
-      <input type="hidden" name="gclid" value="" />
+      <input type="hidden" name="source_page" value="" />
+      <input type="hidden" name="pages_viewed" value="" />
       <input type="hidden" name="timezone" value="" />
       <input type="hidden" name="local_time" value="" />
 
@@ -79,17 +72,7 @@ const { calendlyUrl = '' } = Astro.props;
   </div>
 </div>
 
-<script is:inline define:vars={{ adsId, adsLabel, coachingAdsLabel, coachingPaths, calendlyUrl }}>
-  var here = location.pathname.replace(/\/+$/, '');
-  var onCoachingPage = coachingPaths.some(function (p) { return here === p; });
-  var convLabel = onCoachingPage && coachingAdsLabel ? coachingAdsLabel : adsLabel;
-  function getGclid() {
-    try {
-      var raw = localStorage.getItem('asgs-gclid');
-      if (raw) { var obj = JSON.parse(raw); if (obj.exp > Date.now()) return obj.v; }
-    } catch (e) {}
-    try { return (JSON.parse(sessionStorage.getItem('asgs-attribution') || '{}').gclid || ''); } catch (e) { return ''; }
-  }
+<script is:inline define:vars={{ calendlyUrl }}>
 (function () {
   // Keep widget above the cookie banner when it's visible
   var widget = document.getElementById('bw-widget');
@@ -123,7 +106,7 @@ const { calendlyUrl = '' } = Astro.props;
     var ref = (referrer || '').toLowerCase();
     if (s.indexOf('chatgpt') >= 0 || s.indexOf('openai') >= 0 ||
         ref.indexOf('chatgpt.com') >= 0 || ref.indexOf('openai.com') >= 0)
-      return 'ChatGPT Ads';
+      return 'ChatGPT';
     if (p.has('gclid') || (s.indexOf('google') >= 0 && (m.indexOf('cpc') >= 0 || m.indexOf('paid') >= 0)))
       return 'Google Ads';
     if (p.has('msclkid')) return 'Microsoft Ads';
@@ -149,7 +132,6 @@ const { calendlyUrl = '' } = Astro.props;
   setField('referrer', referrer || '(none / direct)');
   setField('enquiry_page', location.pathname);
   setField('lead_source', detect(landing, referrer));
-  setField('gclid', getGclid());
 })();
 
 (function () {
@@ -182,8 +164,7 @@ const { calendlyUrl = '' } = Astro.props;
   // On the coaching pages every "Book a call" trigger opens the Calendly
   // popup (full screen on phones). UTMs from this page's URL, or failing
   // that the visitor's first landing URL, go through to Calendly so each
-  // booking shows its source. Calendly has no gclid field, so the gclid is
-  // passed in its one spare tracking field, salesforce_uuid.
+  // booking shows its source.
   function calendlyLink() {
     var u;
     try { u = new URL(calendlyUrl); } catch (e) { return calendlyUrl; }
@@ -198,8 +179,6 @@ const { calendlyUrl = '' } = Astro.props;
         src = new URLSearchParams(land.indexOf('?') >= 0 ? land.slice(land.indexOf('?') + 1) : '');
       }
       keys.forEach(function (k) { var v = src.get(k); if (v) u.searchParams.set(k, v.slice(0, 250)); });
-      var g = cur.get('gclid') || getGclid();
-      if (g) u.searchParams.set('salesforce_uuid', g.slice(0, 250));
     } catch (e) {}
     return u.toString();
   }
@@ -243,9 +222,7 @@ const { calendlyUrl = '' } = Astro.props;
         if (r.ok) {
           form.hidden = true;
           success.hidden = false;
-          if (adsId && convLabel && typeof gtag === 'function') {
-            gtag('event', 'conversion', { send_to: adsId + '/' + convLabel });
-          }
+          if (window.asgsTrackLead) window.asgsTrackLead('call_request');
         } else {
           throw new Error('error');
         }
@@ -258,8 +235,8 @@ const { calendlyUrl = '' } = Astro.props;
   });
 
   // A completed Calendly booking (the popup posts 'calendly.event_scheduled'
-  // only once the visitor confirms a slot) fires the coaching enquiry Ads
-  // conversion and the GA4 event coaching_call_booked. Viewing the page or
+  // only once the visitor confirms a slot) records the lead in Google
+  // Analytics (generate_lead, plus the older coaching_call_booked event). Viewing the page or
   // opening the calendar posts other messages, which are ignored. Each
   // booking is counted once, keyed on Calendly's invitee URI.
   if (useCalendly) {
@@ -278,10 +255,7 @@ const { calendlyUrl = '' } = Astro.props;
       counted[key] = true;
       try { if (inv) sessionStorage.setItem(key, '1'); } catch (err) {}
       if (typeof gtag !== 'function') return;
-      var txn = inv ? inv.split('/').pop() : undefined;
-      if (adsId && coachingAdsLabel) {
-        gtag('event', 'conversion', { send_to: adsId + '/' + coachingAdsLabel, transaction_id: txn });
-      }
+      if (window.asgsTrackLead) window.asgsTrackLead('coaching_call');
       gtag('event', 'coaching_call_booked', { method: 'calendly', page_path: location.pathname });
     });
   }

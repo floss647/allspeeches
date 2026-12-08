@@ -56,31 +56,63 @@ const allSchemas: Record<string, any>[] = [
     {noindex && <meta name="robots" content="noindex, follow" />}
 
     <!-- First-touch attribution: remember the page/referrer a visitor first
-         arrived on (session-scoped, first-party) so an enquiry can be traced
-         back to its source. Read by the contact form on submit. -->
+         arrived on and the pages they read (session-scoped, first-party) so
+         an enquiry can be traced back to the page that brought it in. -->
     <script is:inline>
       (function () {
         try {
           var KEY = 'asgs-attribution';
-          var q = new URLSearchParams(location.search);
-          var gclid = q.get('gclid') || '';
           if (!sessionStorage.getItem(KEY)) {
             sessionStorage.setItem(KEY, JSON.stringify({
               landing: location.pathname + location.search,
               referrer: document.referrer || '',
-              gclid: gclid,
               ts: new Date().toISOString(),
             }));
           }
-          // Always refresh gclid in localStorage on a fresh paid click (90-day window)
-          if (gclid) {
-            localStorage.setItem('asgs-gclid', JSON.stringify({
-              v: gclid,
-              exp: Date.now() + 90 * 24 * 60 * 60 * 1000,
-            }));
-          }
+          // Pages read this visit, oldest first (last 20, no repeats in a row).
+          var J = 'asgs-journey';
+          var path = location.pathname.replace(/\/+$/, '') || '/';
+          var list = JSON.parse(sessionStorage.getItem(J) || '[]');
+          if (list[list.length - 1] !== path) list.push(path);
+          sessionStorage.setItem(J, JSON.stringify(list.slice(-20)));
         } catch (e) {}
       })();
+
+      // Where an enquiry came from, for the form email and Google Analytics.
+      // source_page is the last page read before the enquiry that isn't the
+      // contact or thank-you page, e.g. the best man guide that sent someone
+      // to /contact, or the coaching page whose own form they filled in.
+      window.asgsLeadContext = function () {
+        var ctx = { enquiry_page: location.pathname, source_page: '', landing_page: '', pages_viewed: '' };
+        try {
+          var list = JSON.parse(sessionStorage.getItem('asgs-journey') || '[]');
+          var skip = /^\/(contact|thank-you)$/;
+          for (var i = list.length - 1; i >= 0; i--) {
+            if (!skip.test(list[i])) { ctx.source_page = list[i]; break; }
+          }
+          ctx.pages_viewed = list.join(' > ');
+          var a = JSON.parse(sessionStorage.getItem('asgs-attribution') || '{}');
+          ctx.landing_page = (a.landing || '').split('?')[0];
+        } catch (e) {}
+        if (!ctx.source_page) ctx.source_page = location.pathname.replace(/\/+$/, '') || '/';
+        return ctx;
+      };
+
+      // Records a lead in Google Analytics as the event generate_lead
+      // (mark it as a key event in GA4). lead_type: speechwriting, coaching,
+      // call_request or coaching_call. Never throws.
+      window.asgsTrackLead = function (leadType, ctx) {
+        try {
+          if (typeof window.gtag !== 'function') return;
+          ctx = ctx || window.asgsLeadContext();
+          window.gtag('event', 'generate_lead', {
+            lead_type: leadType,
+            source_page: ctx.source_page,
+            enquiry_page: ctx.enquiry_page,
+            landing_page: ctx.landing_page,
+          });
+        } catch (e) {}
+      };
     </script>
 
     <!-- Enquiry forms call this just before sending: fills the hidden
@@ -92,6 +124,11 @@ const allSchemas: Record<string, any>[] = [
         function set(name, val) {
           try { var el = form.querySelector('input[name="' + name + '"]'); if (el) el.value = val || ''; } catch (e) {}
         }
+        try {
+          var ctx = window.asgsLeadContext();
+          set('source_page', ctx.source_page);
+          set('pages_viewed', ctx.pages_viewed);
+        } catch (e) {}
         function fmt(d, tz) {
           var o = { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true };
           if (tz) o.timeZone = tz;

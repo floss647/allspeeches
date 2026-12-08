@@ -2,8 +2,8 @@
 /*
  * Inline coaching enquiry form. Used on the coaching landing pages (1:1,
  * corporate, schools) in place of the floating call-booking popup. Posts to
- * Formspree and redirects to /thank-you on success (which fires the enquiry
- * conversion), so a coaching lead is captured and tracked on our own domain.
+ * Formspree and redirects to /thank-you on success (which records the lead
+ * in Google Analytics), so a coaching lead is captured and tracked on our own domain.
  * Anchor id="enquire" so page CTAs can scroll to it.
  */
 import { SITE, calendlyFor } from '../config/site';
@@ -58,7 +58,8 @@ const showBooking = !!calendlyFor(Astro.url.pathname);
         <input type="hidden" name="landing_page" value="" />
         <input type="hidden" name="referrer" value="" />
         <input type="hidden" name="enquiry_page" value="" />
-        <input type="hidden" name="gclid" value="" />
+        <input type="hidden" name="source_page" value="" />
+        <input type="hidden" name="pages_viewed" value="" />
         <input type="hidden" name="timezone" value="" />
         <input type="hidden" name="local_time" value="" />
 
@@ -85,7 +86,7 @@ const showBooking = !!calendlyFor(Astro.url.pathname);
       var ref = (referrer || '').toLowerCase();
       if (s.indexOf('chatgpt') >= 0 || s.indexOf('openai') >= 0 ||
           ref.indexOf('chatgpt.com') >= 0 || ref.indexOf('openai.com') >= 0)
-        return 'ChatGPT Ads';
+        return 'ChatGPT';
       if (p.has('gclid') || (s.indexOf('google') >= 0 && (m.indexOf('cpc') >= 0 || m.indexOf('paid') >= 0)))
         return 'Google Ads';
       if (p.has('msclkid')) return 'Microsoft Ads';
@@ -104,18 +105,10 @@ const showBooking = !!calendlyFor(Astro.url.pathname);
     }
 
     function set(name, val) { var el = form.querySelector('input[name="' + name + '"]'); if (el) el.value = val; }
-    function getGclid() {
-      try {
-        var raw = localStorage.getItem('asgs-gclid');
-        if (raw) { var obj = JSON.parse(raw); if (obj.exp > Date.now()) return obj.v; }
-      } catch (e) {}
-      try { return (JSON.parse(sessionStorage.getItem('asgs-attribution') || '{}').gclid || ''); } catch (e) { return ''; }
-    }
     set('landing_page', landing);
     set('referrer', referrer || '(none / direct)');
     set('enquiry_page', location.pathname);
     set('lead_source', detect(landing, referrer));
-    set('gclid', getGclid());
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -132,6 +125,7 @@ const showBooking = !!calendlyFor(Astro.url.pathname);
             try {
               sessionStorage.setItem('asgs-enquiry', '1');
               sessionStorage.setItem('asgs-enquiry-type', 'coaching');
+              sessionStorage.setItem('asgs-enquiry-ctx', JSON.stringify(window.asgsLeadContext()));
             } catch (e) {}
             window.location.href = '/thank-you';
             return;

@@ -52,37 +52,12 @@ export const SITE = {
   // Default share image, 1200x630 branded image still to be created.
   ogImage: '/images/adrian-portrait.jpg',
 
-  // Google Ads conversion tracking. Leave blank to keep tracking OFF entirely.
-  // When set, the /thank-you page loads gtag and fires the conversion on load.
-  //   googleAdsId:    your Conversion ID, e.g. 'AW-123456789'
-  //   googleAdsLabel: the conversion label from the event snippet, e.g. 'abCdEfGh-IjK'
-  googleAdsId: 'AW-968218322',
-  googleAdsLabel: '2zCFCITfnMEcENKt180D',
-
-  // Coaching enquiry conversion action (same account). Fired instead of the
-  // speechwriting one above for a successful coaching enquiry: the inline
-  // coaching form on any page, or the request-a-call popup on a coaching page
-  // (see coachingPaths). Blank label fires nothing.
-  coachingAdsLabel: '3rqoCN6BwMIdENKt180D',
+  // Coaching pages (used to tell a coaching enquiry from a speechwriting one).
   coachingPaths: ['/speech-coaching', '/wedding-speech-coaching', '/executive-speaking-coaching', '/young-speakers'],
-
-  // Dedicated "Book appointment" conversion action for discovery calls.
-  // Every Calendly booking (from any CTA, speeches or coaching) fires this
-  // one, so a booking is never counted at the £399 speechwriting value above.
-  // Google values a booking at £1 by default (no value is passed from here).
-  // To change it, paste the send_to from the action's event snippet: the ID
-  // is the account 'AW-968218322', the label is the part after the slash.
-  // Blank label fires no Ads conversion (the GA4 booking event still records).
-  bookingAdsId: 'AW-968218322',
-  bookingAdsLabel: 'kKWRCODloPccENKt180D',
 
   // GA4 Measurement ID (reuses the existing property so history is preserved).
   // Loads via gtag only after the visitor accepts cookies.
   ga4Id: 'G-99R1G1B2LC',
-
-  // OpenAI / ChatGPT Ads conversion pixel. Loaded only after the visitor
-  // accepts cookies (it's a marketing tracker, so it's consent-gated).
-  openAiPixelId: 'Qh4vEpUYHGmwAKJ9oWpABo',
 
   // Contact form. Leave blank to use Netlify Forms (needs form detection
   // enabled in Netlify). To bypass Netlify entirely, paste a Formspree form
@@ -92,8 +67,8 @@ export const SITE = {
 
   // Calendly link for the free 15-minute coaching discovery call. Used ONLY on
   // the pages in calendlyPaths (the coaching pages): there every "Book a call"
-  // CTA opens the Calendly popup, and a completed booking fires the coaching
-  // enquiry Ads conversion plus the GA4 event coaching_call_booked. Every other
+  // CTA opens the Calendly popup, and a completed booking is recorded in GA4
+  // as generate_lead (lead_type coaching_call) plus coaching_call_booked. Every other
   // page keeps the built-in Formspree request-a-call form. Blank = off everywhere.
   calendlyUrl: 'https://calendly.com/adrian-allspeechesgreatandsmall/book-a-discovery-call',
   calendlyPaths: ['/speech-coaching', '/executive-speaking-coaching', '/wedding-speech-coaching', '/young-speakers'],
