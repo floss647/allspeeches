@@ -1,18 +1,13 @@
 ---
 import { SITE } from '../config/site';
-const adsId = SITE.googleAdsId;
-const adsLabel = SITE.googleAdsLabel;
-const coachingAdsLabel = SITE.coachingAdsLabel;
 const ga4Id = SITE.ga4Id;
-const openAiPixelId = SITE.openAiPixelId;
 ---
 <div id="cookie-banner" class="cc" hidden role="dialog" aria-modal="false" aria-label="Cookie consent" aria-describedby="cc-text">
   <div class="cc__inner wrap">
     <p id="cc-text" class="cc__text">
       We use cookies that are essential for this site to work. With your permission we'd also like to
-      set <strong>analytics and marketing cookies</strong> (Google Analytics, Google Ads and
-      ChatGPT Ads) to understand how the site is used and to measure our advertising. Nothing
-      non‑essential is set unless you accept. See our <a href="/privacy/">privacy &amp; cookie policy</a>.
+      set <strong>analytics cookies</strong> (Google Analytics) to understand how the site is used.
+      Nothing non‑essential is set unless you accept. See our <a href="/privacy/">privacy &amp; cookie policy</a>.
     </p>
     <div class="cc__actions">
       <button type="button" data-cc="reject" class="btn btn--ghost cc__btn">Reject</button>
@@ -21,41 +16,13 @@ const openAiPixelId = SITE.openAiPixelId;
   </div>
 </div>
 
-<script is:inline define:vars={{ adsId, adsLabel, coachingAdsLabel, ga4Id, openAiPixelId }}>
+<script is:inline define:vars={{ ga4Id }}>
   (function () {
-    if (!adsId && !ga4Id && !openAiPixelId) return;
+    if (!ga4Id) return;
     var NAME = 'asgs-consent';
-
-    // OpenAI / ChatGPT Ads pixel — marketing tracker, so it only loads once
-    // the visitor has granted consent. Guarded so it never loads twice.
-    var oaiLoaded = false;
-    function loadOpenAiPixel() {
-      if (oaiLoaded || !openAiPixelId) return;
-      oaiLoaded = true;
-      !function (w, d, s, u) {
-        if (w.oaiq) return;
-        var q = function () { q.q.push(arguments); };
-        q.q = []; w.oaiq = q;
-        var j = d.createElement(s); j.async = 1; j.src = u;
-        var f = d.getElementsByTagName(s)[0];
-        f.parentNode.insertBefore(j, f);
-      }(window, document, 'script', 'https://bzrcdn.openai.com/sdk/oaiq.min.js');
-      window.oaiq('init', { pixelId: openAiPixelId, debug: true });
-      window.oaiq('measure', 'page_viewed', { type: 'contents' });
-    }
 
     // True when an enquiry has just completed (the /thank-you page).
     var onThankYou = location.pathname.replace(/\/+$/, '') === '/thank-you';
-
-    // Fire the ChatGPT Ads conversion once, only after the pixel is loaded.
-    var oaiConverted = false;
-    function fireOpenAiConversion() {
-      if (oaiConverted || !oaiLoaded || !window.oaiq) return;
-      oaiConverted = true;
-      window.oaiq('measure', 'registration_completed', {
-        type: 'customer_action', amount: 0, currency: 'USD',
-      });
-    }
 
     function readConsent() {
       var m = document.cookie.match(/(?:^|;\s*)asgs-consent=([^;]+)/);
@@ -108,16 +75,13 @@ const openAiPixelId = SITE.openAiPixelId;
       gtag('consent', 'default', regional);
       gtag('consent', 'default', consentAll('granted'));
     }
-    gtag('set', 'url_passthrough', true);
-    gtag('set', 'ads_data_redaction', !granted);
 
     var s = document.createElement('script');
     s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + (ga4Id || adsId);
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ga4Id;
     document.head.appendChild(s);
     gtag('js', new Date());
     if (ga4Id) gtag('config', ga4Id);
-    if (adsId) gtag('config', adsId);
 
     // A conversion only counts when the contact form was actually submitted.
     // The form sets this one-time flag right before redirecting here, so a
@@ -132,19 +96,12 @@ const openAiPixelId = SITE.openAiPixelId;
     } catch (e) {}
     var validConversion = onThankYou && realEnquiry;
 
-    // Fire the Ads conversion on a genuine enquiry (respects consent mode).
-    // Coaching enquiries count against the coaching action, everything else
-    // against the speechwriting one.
-    var convLabel = enquiryType === 'coaching' ? coachingAdsLabel : adsLabel;
-    if (adsId && convLabel && validConversion) {
-      gtag('event', 'conversion', { send_to: adsId + '/' + convLabel });
-    }
-
-    // Load the OpenAI/ChatGPT Ads pixel for visitors who've already consented,
-    // and record the conversion only on a genuine enquiry.
-    if (granted) {
-      loadOpenAiPixel();
-      if (validConversion) fireOpenAiConversion();
+    // Record a genuine enquiry in Google Analytics as generate_lead, with the
+    // page that brought it in (saved by the form just before redirecting).
+    if (validConversion && window.asgsTrackLead) {
+      var ctx = null;
+      try { ctx = JSON.parse(sessionStorage.getItem('asgs-enquiry-ctx') || 'null'); sessionStorage.removeItem('asgs-enquiry-ctx'); } catch (e) {}
+      window.asgsTrackLead(enquiryType === 'coaching' ? 'coaching' : 'speechwriting', ctx || undefined);
     }
 
     var banner = document.getElementById('cookie-banner');
@@ -163,11 +120,6 @@ const openAiPixelId = SITE.openAiPixelId;
           ad_storage: 'granted', ad_user_data: 'granted',
           ad_personalization: 'granted', analytics_storage: 'granted',
         });
-        gtag('set', 'ads_data_redaction', false);
-        loadOpenAiPixel();
-        // The Ads conversion already fired at init under consent mode; only the
-        // OpenAI pixel waits for consent, so fire just that one here.
-        if (validConversion) fireOpenAiConversion();
       } else if (action === 'reject') {
         writeConsent('denied');
         gtag('consent', 'update', {
