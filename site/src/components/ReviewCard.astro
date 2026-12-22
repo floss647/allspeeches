@@ -1,0 +1,28 @@
+---
+import type { Review } from '../lib/reviews';
+interface Props { review: Review }
+const { review } = Astro.props;
+const date = new Date(review.date + 'T00:00:00Z').toLocaleDateString('en-GB', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+});
+---
+<article class="review">
+  <div class="review__stars" role="img" aria-label={`${review.rating} out of 5 stars`}>
+    <span>{'★'.repeat(review.rating)}</span><span class="review__off">{'★'.repeat(5 - review.rating)}</span>
+  </div>
+  <p class="review__text">{review.text}</p>
+  <p class="review__by"><strong>{review.name}</strong><br /><time datetime={review.date}>{date}</time></p>
+  {review.reply && <p class="review__reply"><strong>Adrian's reply</strong><br />{review.reply}</p>}
+</article>
+
+<style>
+  .review { text-align: left; font-size: 1rem; }
+  .review__stars { color: #f8ca0a; font-size: 1.25rem; letter-spacing: 2px; line-height: 1.4; }
+  .review__off { color: rgba(0, 0, 0, 0.25); }
+  .review__text { white-space: pre-line; overflow-wrap: anywhere; margin: 0.4em 0 0.8em; }
+  .review__by { font-size: 0.9rem; color: var(--ink-soft); margin: 0; }
+  .review__reply {
+    white-space: pre-line; font-size: 0.92rem; color: var(--ink-soft);
+    margin: 1em 0 0; padding-left: 14px; border-left: 2px solid var(--gold);
+  }
+</style>

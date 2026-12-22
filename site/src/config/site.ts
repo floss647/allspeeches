@@ -19,10 +19,10 @@ export const SITE = {
   addressCountry: 'GB',
   areaServed: 'United Kingdom',
 
-  // Reviews, confirmed real figures (reviews.io store all-speeches-great-and-small).
+  // Reviews, confirmed real figures. The reviews themselves are saved in
+  // src/data/reviews.json; if you add one there, update reviewCount to match.
   rating: '4.9',
   reviewCount: '421',
-  reviewsProfileUrl: 'https://www.reviews.io/company-reviews/store/all-speeches-great-and-small',
 
   // Turnaround used across service copy. Confirmed: 7 days (1 week).
   turnaround: '7',
