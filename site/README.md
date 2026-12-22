@@ -34,9 +34,9 @@ npm run preview  # serve the built ./dist
 
 - `rating` / `reviewCount` — real numbers from reviews.co.uk (schema + badges stay
   hidden until these are set; never fabricate).
-- `email`, `reviewsProfileUrl`, `turnaround` — confirm real values.
-- Real testimonials → `src/pages/reviews.astro` (`testimonials` array) and the home
-  reviews section.
+- `email`, `turnaround` — confirm real values.
+- Reviews → `src/data/reviews.json` (newest first). Feeds the carousel and `/reviews/`;
+  `scripts/reviews-import.mjs` refreshes it while REVIEWS.io still serves the store.
 - Confirm eulogy / speech-review pricing in `src/pages/pricing.astro`.
 - Swap the `[VIDEO]` slots in guides for the real YouTube embed IDs.
 - Set `www` as the primary domain + force HTTPS on the host; add any old→new slug

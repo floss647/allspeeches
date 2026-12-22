@@ -5,11 +5,13 @@ import CtaBand from '../components/CtaBand.astro';
 import { SITE, fill } from '../config/site';
 import { productWithReviews } from '../lib/schema';
 import ReviewsCarousel from '../components/ReviewsCarousel.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import { reviews } from '../lib/reviews';
 
 const path = '/reviews';
 const title = fill('Reviews | All Speeches Great & Small ([REVIEW_COUNT]+ 5★)');
 const description = fill(
-  "Read genuine customer reviews of All Speeches Great & Small, [REVIEW_COUNT]+ verified reviews of one of the world's most-reviewed professional speechwriters."
+  "Read genuine customer reviews of All Speeches Great & Small, [REVIEW_COUNT]+ client reviews of one of the world's most-reviewed professional speechwriters."
 );
 const crumbs = [
   { name: 'Home', path: '/' },
@@ -30,14 +32,14 @@ const schemas = productSchema ? [productSchema] : [];
   <section class="hero center">
     <div class="wrap">
       <Breadcrumbs items={crumbs} />
-      <p class="eyebrow">Verified reviews</p>
+      <p class="eyebrow">Client reviews</p>
       <h1>What my clients say</h1>
       <p class="lede">
         <span class="stars">★★★★★</span>
         {ratingKnown ? (
-          <span> {SITE.rating} out of 5, from {SITE.reviewCount} verified reviews</span>
+          <span> {SITE.rating} out of 5, from {SITE.reviewCount} client reviews</span>
         ) : (
-          <span class="ph"> [RATING] out of 5, from [REVIEW_COUNT] verified reviews</span>
+          <span class="ph"> [RATING] out of 5, from [REVIEW_COUNT] client reviews</span>
         )}
       </p>
       <p class="measure mx-auto">
@@ -45,7 +47,7 @@ const schemas = productSchema ? [productSchema] : [];
         much rather my clients told you why. Here's what people have said after standing up and
         delivering a speech we wrote together.
       </p>
-      <a class="btn btn--primary" href={SITE.reviewsProfileUrl} rel="nofollow">Read all reviews on Reviews.co.uk →</a>
+      <a class="btn btn--primary" href="#all-reviews">Read all {reviews.length} reviews ↓</a>
     </div>
   </section>
 
@@ -55,5 +57,41 @@ const schemas = productSchema ? [productSchema] : [];
     </div>
   </section>
 
+  <section class="section section--tint" id="all-reviews">
+    <div class="wrap">
+      <h2 class="center">Every review, newest first</h2>
+      <p class="center">All {reviews.length} reviews, whatever the rating, collected via REVIEWS.io.</p>
+      <ul class="all-reviews">
+        {reviews.map((review) => <li><ReviewCard review={review} /></li>)}
+      </ul>
+      <p class="center"><button class="btn btn--ghost" type="button" id="more-reviews" hidden>Show more reviews</button></p>
+    </div>
+  </section>
+
   <CtaBand heading="Ready to write yours?" />
 </Layout>
+
+<style>
+  .all-reviews { list-style: none; margin: 2em 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .all-reviews li {
+    padding: 24px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .all-reviews li[hidden] { display: none; }
+  @media (max-width: 720px) { .all-reviews { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  // Every review is in the HTML; this only folds the list into batches.
+  const BATCH = 30;
+  const items = [...document.querySelectorAll<HTMLElement>('.all-reviews li')];
+  const more = document.querySelector<HTMLButtonElement>('#more-reviews')!;
+  let shown = 0;
+  const show = () => {
+    shown += BATCH;
+    items.forEach((li, i) => { li.hidden = i >= shown; });
+    more.hidden = shown >= items.length;
+  };
+  more.addEventListener('click', show);
+  show();
+</script>

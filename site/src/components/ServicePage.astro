@@ -96,7 +96,7 @@ const priceDisplay = data.priceValue ?? SITE.price;
           <p class="lede">
             <span class="stars">★★★★★</span>
             {ratingKnown ? (
-              <span> {SITE.rating}/5 from {SITE.reviewCount} verified reviews.</span>
+              <span> {SITE.rating}/5 from {SITE.reviewCount} client reviews.</span>
             ) : (
               <span class="ph"> [RATING]/5 from [REVIEW_COUNT] reviews.</span>
             )}
@@ -109,7 +109,7 @@ const priceDisplay = data.priceValue ?? SITE.price;
 
   <section class="section center">
     <div class="wrap">
-      <p class="eyebrow">Verified reviews</p>
+      <p class="eyebrow">Client reviews</p>
       <h2>{data.gentle ? "Families I've helped" : "Don't take my word for it"}</h2>
       <ReviewsCarousel />
     </div>

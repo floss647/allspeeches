@@ -184,14 +184,14 @@ const reviewsKnown = !SITE.reviewCount.includes('[');
   <!-- REVIEWS TEASER -->
   <section class="section section--tint center">
     <div class="wrap">
-      <p class="eyebrow">My verified reviews</p>
+      <p class="eyebrow">Client reviews</p>
       <h2>Don't take my word for it</h2>
       <p class="lede">
         <span class="stars">★★★★★</span>
         {ratingKnown && reviewsKnown ? (
-          <span> {SITE.rating}/5 from {SITE.reviewCount} verified reviews.</span>
+          <span> {SITE.rating}/5 from {SITE.reviewCount} client reviews.</span>
         ) : (
-          <span class="ph"> [RATING]/5 from [REVIEW_COUNT] verified reviews.</span>
+          <span class="ph"> [RATING]/5 from [REVIEW_COUNT] client reviews.</span>
         )}
       </p>
       <ReviewsCarousel />
