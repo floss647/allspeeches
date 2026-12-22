@@ -6,7 +6,7 @@ import { SITE, fill } from '../config/site';
 import { productWithReviews } from '../lib/schema';
 import ReviewsCarousel from '../components/ReviewsCarousel.astro';
 import ReviewCard from '../components/ReviewCard.astro';
-import { reviews, reviewYears } from '../lib/reviews';
+import { reviews } from '../lib/reviews';
 
 const path = '/reviews';
 const title = fill('Reviews | All Speeches Great & Small ([REVIEW_COUNT]+ 5★)');
@@ -60,7 +60,7 @@ const schemas = productSchema ? [productSchema] : [];
   <section class="section section--tint" id="all-reviews">
     <div class="wrap">
       <h2 class="center">Every review, newest first</h2>
-      <p class="center">All {reviews.length} reviews, whatever the rating, collected via REVIEWS.io, {reviewYears}.</p>
+      <p class="center">All {reviews.length} reviews, whatever the rating, collected via REVIEWS.io.</p>
       <ul class="all-reviews">
         {reviews.map((review) => <li><ReviewCard review={review} /></li>)}
       </ul>
@@ -72,7 +72,7 @@ const schemas = productSchema ? [productSchema] : [];
 </Layout>
 
 <style>
-  .all-reviews { list-style: none; margin: 2em 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .all-reviews { list-style: none; margin: 2em 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
   .all-reviews li {
     padding: 24px;
     background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);

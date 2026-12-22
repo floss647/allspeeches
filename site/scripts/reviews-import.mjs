@@ -39,7 +39,13 @@ const reviews = [...byId.values()]
     };
   });
 
-const saved = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')).length : 0;
+const old = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : [];
+const saved = old.length;
+// Speech types are added by hand, so carry them over.
+const key = (r) => `${r.date}|${r.name}|${r.text}`;
+const types = new Map(old.filter((r) => r.type).map((r) => [key(r), r.type]));
+for (const r of reviews) if (types.has(key(r))) r.type = types.get(key(r));
+
 if (!reviews.length || reviews.length !== expected || reviews.length < saved) {
   throw new Error(`Got ${reviews.length} reviews, expected ${expected} (${saved} already saved). Nothing written.`);
 }

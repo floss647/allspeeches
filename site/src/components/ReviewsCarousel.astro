@@ -5,15 +5,15 @@
 // Wrapper-less: drop it inside whatever section/heading the page provides.
 import ReviewCard from './ReviewCard.astro';
 import { SITE } from '../config/site';
-import { reviews, reviewYears } from '../lib/reviews';
+import { reviews } from '../lib/reviews';
 const latest = reviews.slice(0, 20);
 ---
 <div class="rc" data-reviews-carousel>
   <div class="rc__head">
-    <p class="rc__word">Excellent</p>
+    <p class="rc__word">Rated {SITE.rating} out of 5</p>
     <p class="rc__stars" aria-hidden="true">★★★★★</p>
-    <p class="rc__sum"><strong>{SITE.rating}</strong> average<br /><strong>{SITE.reviewCount}</strong> reviews</p>
-    <p class="rc__src">Collected via REVIEWS.io, {reviewYears}</p>
+    <p class="rc__sum"><strong>{SITE.reviewCount}</strong> reviews</p>
+    <p class="rc__src">Collected via REVIEWS.io</p>
   </div>
   <div class="rc__body">
     <button class="rc__btn" type="button" data-dir="-1" aria-label="Previous reviews" hidden>‹</button>
@@ -28,7 +28,7 @@ const latest = reviews.slice(0, 20);
   .rc { display: flex; align-items: center; gap: 24px; margin-top: 1.2em; }
   .rc__head { flex: 0 0 160px; text-align: center; }
   .rc__head p { margin: 0; line-height: 1.4; }
-  .rc__word { font-size: 1.3rem; font-weight: 600; }
+  .rc__word { font-size: 1.1rem; font-weight: 600; }
   .rc__stars { color: #f8ca0a; font-size: 1.4rem; letter-spacing: 2px; }
   .rc__sum { font-size: 0.95rem; }
   .rc__head .rc__src { font-size: 0.78rem; color: var(--ink-soft); margin-top: 0.6em; }
@@ -42,6 +42,10 @@ const latest = reviews.slice(0, 20);
   .rc__item { flex: 0 0 calc((100% - (var(--cols) - 1) * 24px) / var(--cols)); scroll-snap-align: start; }
   /* Long reviews scroll inside their own card, as they did in the old widget. */
   .rc__item :global(.review__text) { max-height: 260px; overflow-y: auto; scrollbar-width: thin; }
+  /* Keep the stars level when a review has no speech type (wide layouts only). */
+  @media (min-width: 721px) {
+    .rc__item :global(.review:not(:has(.review__type))) { padding-top: 1.6rem; }
+  }
   .rc__btn {
     flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none;
     color: var(--ink); font-size: 2.2rem; line-height: 1; cursor: pointer;
