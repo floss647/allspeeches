@@ -70,7 +70,7 @@ export const SITE = {
 
   // Meta (Facebook / Instagram) pixel ID from Meta Events Manager. Blank = off.
   // Loaded only with marketing consent; every enquiry fires a Meta "Lead".
-  metaPixelId: '',
+  metaPixelId: '708154531524257', // "ASGAS 2024" pixel (Meta emails, Oct 2024 & Jul 2025)
 
   // GA4 Measurement ID (reuses the existing property so history is preserved).
   // Loads via gtag only after the visitor accepts cookies.
