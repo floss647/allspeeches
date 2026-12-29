@@ -19,7 +19,7 @@
 import Layout from '../layouts/Layout.astro';
 import CoachingEnquiry from '../components/CoachingEnquiry.astro';
 import { SITE } from '../config/site';
-import { service } from '../lib/schema';
+import { service, COACHING_AREAS } from '../lib/schema';
 
 const path = '/young-speakers';
 const title = 'Young Speakers | Speaking confidence coaching for ages 8-18 | All Speeches Great & Small';
@@ -65,6 +65,7 @@ const schools = [
 
 const schemas = [
   service({
+    areas: COACHING_AREAS,
     serviceType: 'Public speaking coaching for young people',
     name: 'Young Speakers: speaking confidence coaching for ages 8 to 18',
     path,

@@ -4,7 +4,7 @@
  * professionals (Google Ads destination for the "public speaking coaching"
  * campaign). Sells the offer directly; light links out to the wedding and
  * corporate pages as secondary. Prices geolocated GBP/USD (netlify/edge-functions/geo-price.ts).
- * PRICES ARE PLACEHOLDERS. Edit the `tiers` array below.
+ * Prices: src/data/coachingTiers.ts (shared with /communication-coaching/).
  */
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -13,8 +13,12 @@ import CtaBand from '../components/CtaBand.astro';
 import CoachingEnquiry from '../components/CoachingEnquiry.astro';
 import FeaturedIn from '../components/FeaturedIn.astro';
 import ReviewsCarousel from '../components/ReviewsCarousel.astro';
+import CoachingTiers from '../components/CoachingTiers.astro';
+import CoachingTestimonials from '../components/CoachingTestimonials.astro';
+import VideoSlot from '../components/VideoSlot.astro';
+import { VIDEOS } from '../data/videos';
 import { SITE, abs } from '../config/site';
-import { service, faqPage, type Faq as FaqType } from '../lib/schema';
+import { service, COACHING_AREAS, faqPage, type Faq as FaqType } from '../lib/schema';
 
 const path = '/speech-coaching';
 const title = 'Public Speaking Coaching | 1:1 with Adrian Simpson';
@@ -27,61 +31,6 @@ const crumbs = [
 
 const ratingKnown = !SITE.rating.includes('[') && !SITE.reviewCount.includes('[');
 
-/* EDIT THESE PRICES. gbp/unit show by default; usd/usdUnit show automatically
-   for US visitors (netlify/edge-functions/geo-price.ts swaps any [data-usd]).
-   Single £199 / $250. Savings are against buying single sessions:
-   6 x £199 = £1,194 (save £119), 10 x £199 = £1,990 (save £300);
-   6 x $250 = $1,500 (save $150), 10 x $250 = $2,500 (save $400).
-   `badge` shows a label on the card. */
-const tiers = [
-  {
-    name: 'Single Session',
-    gbp: '£199',
-    usd: '$250',
-    unit: 'one hour, one to one, online',
-    blurb: 'Ideal for a specific talk, presentation or interview, or to try it out.',
-    items: [
-      'A one hour one to one session, online',
-      'Work on a real talk or a specific skill',
-      'Honest feedback and practical fixes',
-      'A recording review so you can see the change',
-    ],
-    featured: false,
-  },
-  {
-    name: '6 Sessions',
-    gbp: '£1,075',
-    usd: '$1,350',
-    unit: '£179 a session · save £119',
-    usdUnit: '$225 a session · save $150',
-    blurb: 'From nerves and mindset to structure and delivery, with rehearsal and feedback throughout.',
-    items: [
-      'Six one hour sessions shaped around your goals',
-      'From nerves and mindset to structure and delivery',
-      'Rehearsal and feedback throughout',
-      'The confidence to speak well in any room',
-    ],
-    featured: true,
-    badge: 'Most popular',
-  },
-  {
-    name: '10 Sessions',
-    gbp: '£1,690',
-    usd: '$2,100',
-    unit: '£169 a session · save £300',
-    usdUnit: '$210 a session · save $400',
-    blurb: 'A lasting change in how you speak, or intensive preparation for a keynote, pitch or interview.',
-    items: [
-      'Ten one hour sessions at your pace',
-      'Your message and script worked through with you',
-      'Intensive rehearsal until it is bulletproof',
-      'You walk in ready, not just prepared',
-    ],
-    featured: false,
-    badge: 'Best value',
-  },
-];
-
 const faqs: FaqType[] = [
   { q: 'Who do you coach?', a: 'Anyone who has to speak and wants to do it better: professionals, managers, founders, people facing an interview or a big presentation, and nervous first time speakers. If standing up to speak matters to you, I can help.' },
   { q: 'I get really nervous. Can coaching still help?', a: 'Yes, that is exactly what most of my clients come for. Nerves are normal and very beatable with the right techniques and preparation. We build your confidence step by step.' },
@@ -93,6 +42,7 @@ const faqs: FaqType[] = [
 
 const schemas = [
   service({
+    areas: COACHING_AREAS,
     serviceType: 'Public speaking coaching',
     name: 'Public Speaking Coaching',
     path,
@@ -118,8 +68,7 @@ const schemas = [
             Adrian Simpson.
           </p>
           <p>
-            No need to find a coach near you. We work one to one online, so wherever you are in the
-            UK we can get started this week.
+            No need to find a coach near you. We work one to one online, wherever you are.
           </p>
           <div class="btn-row mt-2">
             <a class="btn btn--primary" href={SITE.calendlyUrl} data-open-booking="">Book a free 15-minute call</a>
@@ -131,11 +80,20 @@ const schemas = [
           <a class="exec-link" href="/executive-speaking-coaching/">
             <strong>Senior leader or exec?</strong> <span>See executive coaching →</span>
           </a>
+          <a class="exec-link" href="/communication-coaching/">
+            <strong>Meetings, interviews and conversations?</strong> <span>See communication coaching →</span>
+          </a>
         </div>
-        <img src="/images/adrian-keynote-stage.jpg" alt="Adrian Simpson, public speaking coach, presenting on stage to a large audience" width="800" height="1000" style="width:100%; aspect-ratio:4/5; object-fit:cover; object-position:center 20%; max-height:600px;" />
+        <img class="headshot" src="/images/Adrian-simpson.jpg" alt="Black and white headshot of Adrian Simpson, public speaking coach" width="360" height="450" fetchpriority="high" />
       </div>
     </div>
   </section>
+
+  {VIDEOS.speechCoaching && (
+    <section class="section section--video">
+      <div class="wrap"><VideoSlot id={VIDEOS.speechCoaching} title="Public speaking coaching with Adrian Simpson" /></div>
+    </section>
+  )}
 
   <FeaturedIn />
 
@@ -166,26 +124,14 @@ const schemas = [
       <p class="eyebrow">Coaching options</p>
       <h2>Public speaking coaching options</h2>
       <p class="lede measure mx-auto">Simple, fixed pricing. Every session is one hour, one to one, online. Tell me your goal on a short call and I'll recommend the right fit.</p>
-      <div class="tiers mt-2">
-        {tiers.map((t) => (
-          <div class={`tier${t.featured ? ' tier--featured' : ''}`}>
-            {t.badge && <span class="tier__badge">{t.badge}</span>}
-            <p class="eyebrow">{t.name}</p>
-            <p class="tier__price" data-usd={t.usd}>{t.gbp}</p>
-            <p class="tier__unit" data-usd={t.usdUnit}>{t.unit}</p>
-            <p class="tier__blurb">{t.blurb}</p>
-            <ul class="ticks">{t.items.map((i) => <li>{i}</li>)}</ul>
-            <a class="btn btn--primary" href={SITE.calendlyUrl} data-open-booking="">Book a free 15-minute call</a>
-          </div>
-        ))}
-      </div>
-      <p class="tier__note">Facing a wedding speech, or looking to train a team? See <a href="/wedding-speech-coaching/">wedding &amp; occasion coaching</a> or <a href="/executive-speaking-coaching/">corporate training</a>.</p>
+      <CoachingTiers />
+      <p class="tier__note">Want to be clearer in meetings, interviews and conversations? See <a href="/communication-coaching/">communication coaching</a>. Facing a wedding speech, or looking to train a team? See <a href="/wedding-speech-coaching/">wedding &amp; occasion coaching</a> or <a href="/executive-speaking-coaching/">corporate training</a>.</p>
     </div>
   </section>
 
   <section class="section section--tint">
     <div class="wrap media">
-      <img src="/images/Adrian-simpson.jpg" alt="Adrian Simpson, public speaking coach" width="400" height="500" loading="lazy" />
+      <img src="/images/adrian-portrait.jpg" alt="Adrian Simpson working on a laptop in front of a white brick wall" width="660" height="495" loading="lazy" />
       <div>
         <p class="eyebrow">Why work with me</p>
         <h2>Coached by someone who's done it for real</h2>
@@ -193,7 +139,7 @@ const schemas = [
           I started as a magazine journalist, spent fifteen years in television including presenting
           on BBC Top Gear and Sky News, and have written speeches professionally since 2012, making me one of the world's
           most highly rated and reviewed speech writers. I've given talks around the world, including
-          at MIT in Boston, to global CEOs in the telecoms industry, and I've helped thousands of
+          at MIT in Boston, to global CEOs in the telecoms industry, and I've helped hundreds of
           people find the words that matter most.
         </p>
         <p>
@@ -212,9 +158,12 @@ const schemas = [
     <div class="wrap">
       <p class="eyebrow">Verified reviews</p>
       <h2>What people say about working with Adrian</h2>
+      <p class="reviews-note">Verified reviews from Adrian's speechwriting clients.</p>
       <ReviewsCarousel />
     </div>
   </section>
+
+  <CoachingTestimonials />
 
   <Faq faqs={faqs} heading="Public speaking coaching questions" />
 
@@ -235,30 +184,7 @@ const schemas = [
 
 
 <style>
-  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: left; }
-  @media (max-width: 900px) { .tiers { grid-template-columns: 1fr; max-width: 460px; margin-inline: auto; } }
-  .tier {
-    position: relative;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 28px 26px;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-  }
-  .tier--featured { border: 2px solid var(--gold); }
-  .tier__badge {
-    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-    background: var(--gold); color: #fff; font: 600 0.72rem var(--sans);
-    text-transform: uppercase; letter-spacing: 0.1em; padding: 4px 12px; border-radius: 999px;
-    white-space: nowrap;
-  }
-  .tier__price { font-family: var(--serif); font-size: 2.6rem; color: var(--gold-dark); line-height: 1; margin: 0.1em 0 0.1em; }
-  .tier__unit { font-size: 0.85rem; color: var(--ink-soft); margin: 0 0 12px; }
-  .tier__blurb { font-weight: 500; margin: 0 0 12px; }
-  .tier .ticks { margin-block: 4px 22px; }
-  .tier .btn { margin-top: auto; align-self: stretch; text-align: center; }
+  .section--video { padding-top: 0; }
   .tier__note { margin-top: 22px; color: var(--ink-soft); font-size: 0.95rem; }
   .exec-link { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; margin-top: 18px;
     padding: 14px 18px; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--gold);

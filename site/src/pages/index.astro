@@ -52,13 +52,12 @@ const reviewsKnown = !SITE.reviewCount.includes('[');
           )}
         </p>
       </div>
-      <div class="hero__media">
+      <div class="hero__media hero__media--headshot">
         <img
-          src="/images/adrian-keynote-stage.jpg"
-          alt="Adrian Simpson speaking on stage to a packed auditorium at the Global Tech Summit"
-          width="1601" height="2000" fetchpriority="high" decoding="async"
+          src="/images/Adrian-simpson.jpg"
+          alt="Black and white headshot of Adrian Simpson, smiling, in an open-collared shirt"
+          width="360" height="450" fetchpriority="high" decoding="async"
         />
-        <span class="hero__media__tag">Keynote &middot; Global Tech Summit</span>
       </div>
     </div>
   </section>
@@ -81,10 +80,22 @@ const reviewsKnown = !SITE.reviewCount.includes('[');
     <div class="wrap">
       <div class="grid grid--2 mt-2">
         <div class="path-card">
+          <p class="eyebrow">Talks &amp; presentations</p>
+          <h3>Public Speaking Coaching</h3>
+          <p>One to one coaching for presentations, pitches, interviews and the talk of your career. Beat the nerves, sharpen your message and deliver with genuine confidence. Online, wherever you are.</p>
+          <a class="btn btn--primary" href="/speech-coaching/">Public Speaking Coaching →</a>
+        </div>
+        <div class="path-card">
+          <p class="eyebrow">Meetings &amp; conversations</p>
+          <h3>Communication Coaching</h3>
+          <p>Stop rambling, get to the point and hold your own in meetings, interviews and difficult conversations. One to one coaching for people who are good at their job and want to sound like it.</p>
+          <a class="btn btn--primary" href="/communication-coaching/">Communication Coaching →</a>
+        </div>
+        <div class="path-card">
           <p class="eyebrow">Corporate &amp; professional</p>
-          <h3>Corporate &amp; Executive Training</h3>
+          <h3>Executive &amp; Team Coaching</h3>
           <p>In house team workshops, leadership programmes and one to one coaching. Equip your people to present, pitch and speak with authority. Delivered at your offices or online.</p>
-          <a class="btn btn--primary" href="/executive-speaking-coaching/">Corporate &amp; Executive Training →</a>
+          <a class="btn btn--primary" href="/executive-speaking-coaching/">Executive &amp; Team Coaching →</a>
         </div>
         <div class="path-card">
           <p class="eyebrow">Weddings &amp; special occasions</p>
@@ -92,9 +103,6 @@ const reviewsKnown = !SITE.reviewCount.includes('[');
           <p>Best man, groom, father of the bride, maid of honour, or a eulogy. Beat the nerves and deliver a speech people remember for the right reasons. One to one, online, built around your day.</p>
           <a class="btn btn--primary" href="/wedding-speech-coaching/">Wedding &amp; Occasion Coaching →</a>
         </div>
-      </div>
-      <div class="center mt-2">
-        <a class="btn btn--ghost" href="/speech-coaching/">Explore coaching &amp; training →</a>
       </div>
     </div>
   </section>
@@ -164,7 +172,7 @@ const reviewsKnown = !SITE.reviewCount.includes('[');
         </p>
         <a class="btn btn--ghost" href={SITE.founderUrlPath}>Read my story →</a>
       </div>
-      <img src="/images/Adrian-simpson.jpg" alt="Adrian Simpson, professional speechwriter and speaking coach" loading="lazy" width="400" height="500" />
+      <img src="/images/adrian-portrait.jpg" alt="Adrian Simpson working on a laptop in front of a white brick wall" loading="lazy" width="660" height="495" />
     </div>
   </section>
 
@@ -215,7 +223,10 @@ const reviewsKnown = !SITE.reviewCount.includes('[');
 
   <Faq faqs={faqs} heading="Questions people ask before getting in touch" />
 
-  <CtaBand />
+  <CtaBand
+    heading="Let's get you ready to speak"
+    text="Whether you want your speech written or the confidence to deliver it, the sooner we start, the more relaxed you'll feel."
+  />
 </Layout>
 
 <style>

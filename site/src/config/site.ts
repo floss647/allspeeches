@@ -53,7 +53,7 @@ export const SITE = {
   ogImage: '/images/adrian-portrait.jpg',
 
   // Coaching pages (used to tell a coaching enquiry from a speechwriting one).
-  coachingPaths: ['/speech-coaching', '/wedding-speech-coaching', '/executive-speaking-coaching', '/young-speakers'],
+  coachingPaths: ['/speech-coaching', '/communication-coaching', '/wedding-speech-coaching', '/executive-speaking-coaching', '/young-speakers'],
 
   // GA4 Measurement ID (reuses the existing property so history is preserved).
   // Loads via gtag only after the visitor accepts cookies.
@@ -71,7 +71,7 @@ export const SITE = {
   // as generate_lead (lead_type coaching_call) plus coaching_call_booked. Every other
   // page keeps the built-in Formspree request-a-call form. Blank = off everywhere.
   calendlyUrl: 'https://calendly.com/adrian-allspeechesgreatandsmall/book-a-discovery-call',
-  calendlyPaths: ['/speech-coaching', '/executive-speaking-coaching', '/wedding-speech-coaching', '/young-speakers'],
+  calendlyPaths: ['/speech-coaching', '/communication-coaching', '/executive-speaking-coaching', '/wedding-speech-coaching', '/young-speakers'],
 } as const;
 
 /**
