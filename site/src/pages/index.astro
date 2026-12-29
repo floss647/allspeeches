@@ -78,30 +78,30 @@ const reviewsKnown = !SITE.reviewCount.includes('[');
       </p>
     </div>
     <div class="wrap">
-      <div class="grid grid--2 mt-2">
+      <div class="grid coaching-grid mt-2">
         <div class="path-card">
           <p class="eyebrow">Talks &amp; presentations</p>
           <h3>Public Speaking Coaching</h3>
           <p>One to one coaching for presentations, pitches, interviews and the talk of your career. Beat the nerves, sharpen your message and deliver with genuine confidence. Online, wherever you are.</p>
-          <a class="btn btn--primary" href="/speech-coaching/">Public Speaking Coaching →</a>
+          <a class="btn btn--primary" href="/speech-coaching/" aria-label="Find out more about Public Speaking Coaching">Find out more →</a>
         </div>
         <div class="path-card">
           <p class="eyebrow">Meetings &amp; conversations</p>
           <h3>Communication Coaching</h3>
           <p>Stop rambling, get to the point and hold your own in meetings, interviews and difficult conversations. One to one coaching for people who are good at their job and want to sound like it.</p>
-          <a class="btn btn--primary" href="/communication-coaching/">Communication Coaching →</a>
+          <a class="btn btn--primary" href="/communication-coaching/" aria-label="Find out more about Communication Coaching">Find out more →</a>
         </div>
         <div class="path-card">
           <p class="eyebrow">Corporate &amp; professional</p>
           <h3>Executive &amp; Team Coaching</h3>
           <p>In house team workshops, leadership programmes and one to one coaching. Equip your people to present, pitch and speak with authority. Delivered at your offices or online.</p>
-          <a class="btn btn--primary" href="/executive-speaking-coaching/">Executive &amp; Team Coaching →</a>
+          <a class="btn btn--primary" href="/executive-speaking-coaching/" aria-label="Find out more about Executive &amp; Team Coaching">Find out more →</a>
         </div>
         <div class="path-card">
           <p class="eyebrow">Weddings &amp; special occasions</p>
           <h3>Wedding &amp; Occasion Coaching</h3>
           <p>Best man, groom, father of the bride, maid of honour, or a eulogy. Beat the nerves and deliver a speech people remember for the right reasons. One to one, online, built around your day.</p>
-          <a class="btn btn--primary" href="/wedding-speech-coaching/">Wedding &amp; Occasion Coaching →</a>
+          <a class="btn btn--primary" href="/wedding-speech-coaching/" aria-label="Find out more about Wedding &amp; Occasion Coaching">Find out more →</a>
         </div>
       </div>
     </div>
@@ -243,6 +243,9 @@ const reviewsKnown = !SITE.reviewCount.includes('[');
     text-align: left;
   }
   .coaching-band .path-card h3 { margin: 0.2em 0 0.4em; }
+  /* Four coaching cards: always 2 x 2 on desktop and tablet, one column on phones. */
+  .coaching-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 1000px; margin-inline: auto; }
+  @media (max-width: 760px) { .coaching-grid { grid-template-columns: 1fr; } }
   .coaching-band .path-card p { margin-bottom: 22px; }
   .coaching-band .path-card .btn { margin-top: auto; align-self: flex-start; }
   @media (max-width: 360px) {
