@@ -1,0 +1,53 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { summarise, toListings } from '../netlify/lib/pricing.mts'
+import prices from '../netlify/functions/prices.mts'
+import identify from '../netlify/functions/identify.mts'
+
+process.env.APP_CODE = 'right-code'; process.env.SEARCHAPI_KEY = 's'; process.env.CLAUDE_API_KEY = 'c'
+const item = (id, price, x = {}) => ({ item_id: id, title: 'Barbour ' + id, brand: 'Barbour', extracted_price: price, extracted_total_price: price + 2, currency: 'GBP', likes: 3, link: 'https://www.vinted.co.uk/items/' + id, thumbnail: 'https://images1.vinted.net/' + id, ...x })
+const req = (b, code = 'right-code') => new Request('https://x/api', { method: 'POST', headers: { 'x-app-code': code }, body: JSON.stringify(b) })
+let calls, vinted, reply
+globalThis.fetch = async (u, o) => {
+  u = String(u?.url ?? u); calls.push([u, o])
+  if (u.includes('searchapi')) return vinted(new URL(u).searchParams.get('q'))
+  return Response.json({ id: 'm', type: 'message', role: 'assistant', model: 'claude-opus-5-6', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(reply) }], usage: { input_tokens: 1, output_tokens: 1 } })
+}
+test.beforeEach(() => { calls = []; reply = { matches: [0, 1, 1, 99], likely: 500, demand: 'fast', why: 'ok' }; vinted = () => Response.json({ organic_results: [1, 2, 3, 4, 5].map(i => item(i, i * 10)) }) })
+
+test('listings use item price and drop bad rows', () => {
+  const l = toListings([item(1, 10), item(1, 10), item(2, 0), item(3, 9, { currency: 'EUR' }), item(4, 5, { link: 'javascript:x' })])
+  assert.deepEqual(l.map(x => [x.id, x.price]), [['1', 10], ['4', 5]]); assert.equal(l[1].link, '')
+  assert.deepEqual(toListings(undefined), [])
+})
+test('likely price stays inside the matched prices', () => {
+  const m = toListings([10, 20, 30, 40, 50].map((p, i) => item(i + 1, p)))
+  assert.deepEqual(summarise(m, 500), { count: 5, min: 10, max: 50, middle: 30, low: 20, likely: 40, high: 40, confidence: 'medium' })
+  assert.equal(summarise(m, 1).likely, 10); assert.equal(summarise([], 5), null)
+})
+test('wrong code spends nothing', async () => {
+  for (const f of [prices, identify]) assert.equal((await f(req({}, 'nope'))).status, 401)
+  assert.equal(calls.length, 0)
+})
+test('prices: matched listings only, one search, own Claude address', async () => {
+  const j = await (await prices(req({ name: 'Barbour', search: 'barbour jacket', search_wider: 'barbour' }))).json()
+  assert.equal(j.stats.count, 2); assert.equal(j.stats.max, 20); assert.equal(calls.length, 2)
+  assert.match(calls[0][0], /vinted\.co\.uk/); assert.match(calls[1][0], /^https:\/\/api\.anthropic\.com/)
+  const b = JSON.parse(calls[1][1].body); assert.equal(b.output_config.effort, 'low'); assert.equal(b.output_config.format.type, 'json_schema')
+})
+test('prices: widens a thin search, and reports nothing found', async () => {
+  vinted = q => Response.json({ organic_results: q === 'wide' ? [item(7, 7), item(1, 1)] : [item(1, 1)] })
+  let j = await (await prices(req({ name: 'a', search: 'narrow', search_wider: 'wide' }))).json()
+  assert.equal(j.scanned, 2); assert.equal(j.search, 'wide')
+  vinted = () => Response.json({ organic_results: [] })
+  j = await (await prices(req({ name: 'a', search: 'narrow' }))).json(); assert.equal(j.stats, null)
+})
+test('prices: a rejected key gives a clear message', async () => {
+  vinted = () => Response.json({ error: 'Invalid API key.' }, { status: 401 })
+  const r = await prices(req({ name: 'a', search: 'b' })); assert.equal(r.status, 503); assert.match((await r.json()).error, /SEARCHAPI_KEY/)
+})
+test('identify validates photos and sends them', async () => {
+  assert.equal((await identify(req({ images: [] }))).status, 400); assert.equal(calls.length, 0)
+  reply = { identified: true, name: 'x' }; assert.equal((await identify(req({ images: ['aGk='] }))).status, 200)
+  assert.equal(JSON.parse(calls[0][1].body).messages[0].content[0].source.data, 'aGk=')
+})
