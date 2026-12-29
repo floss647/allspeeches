@@ -255,7 +255,8 @@ const { calendlyUrl = '' } = Astro.props;
       counted[key] = true;
       try { if (inv) sessionStorage.setItem(key, '1'); } catch (err) {}
       if (typeof gtag !== 'function') return;
-      if (window.asgsTrackLead) window.asgsTrackLead('coaching_call');
+      var txn = inv ? inv.split('/').pop() : undefined; // dedupes the conversion
+      if (window.asgsTrackLead) window.asgsTrackLead('coaching_call', undefined, txn);
       gtag('event', 'coaching_call_booked', { method: 'calendly', page_path: location.pathname });
     });
   }
