@@ -47,5 +47,13 @@ async function fromSearchApi(q: string, key: string): Promise<Listing[]> {
   throw new AppError(502, 'The Vinted price search failed. Please try again.')
 }
 
-/** Optional paid source when its key is set, otherwise Vinted's own search page. */
-export const searchVinted = (q: string) => { const key = env('SEARCHAPI_KEY'); return key ? fromSearchApi(q, key) : fromVinted(q) }
+/** SearchApi when its key is set; Vinted's own search page without one, or when the key is refused or used up. */
+export async function searchVinted(q: string): Promise<{ list: Listing[]; source: 'vinted' | 'searchapi' }> {
+  const key = env('SEARCHAPI_KEY')
+  const direct = async () => ({ list: await fromVinted(q), source: 'vinted' as const })
+  if (!key) return direct()
+  try { return { list: await fromSearchApi(q, key), source: 'searchapi' } } catch (e) {
+    if (e instanceof AppError && (e.status === 503 || e.status === 429)) return direct()
+    throw e
+  }
+}

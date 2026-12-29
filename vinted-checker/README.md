@@ -10,9 +10,11 @@ It is a separate Netlify project (`charity-shop-checker`) and is not part of the
 | `CLAUDE_API_KEY` | Optional. Turns on photo recognition and smarter matching. Key from platform.claude.com. Deliberately not `ANTHROPIC_API_KEY`: Netlify's AI Gateway would otherwise spend the team's hosting credits. |
 | `SEARCHAPI_KEY` | Optional paid price source, used instead of Vinted's page when set. One check uses one search, or two when the first finds little. |
 
-Without `SEARCHAPI_KEY`, each check makes one or two requests to Vinted's public search page under the app's own name. Vinted's robots.txt allows that page, but its terms forbid scraping, so keep it to personal, one-at-a-time use. If Vinted refuses, the app says so and does not try to get round it.
+Without `SEARCHAPI_KEY`, or once its searches run out, each check makes one or two requests to Vinted's public search page under the app's own name. Vinted's robots.txt allows that page, but its terms forbid scraping, so keep it to personal, one-at-a-time use. If Vinted refuses, the app says so and does not try to get round it.
 
 Another page can hand an item over in the address: `/#q=levis+501&p=6&n=name&t=title&d=description` fills the form and runs the check. A private Claude page uses this to read photos on the owner's Claude plan.
+
+The live project has the keys saved as `Calude_apikey` and `search_apikey`; `shared.mts` accepts those names too.
 
 Changed variables take effect on the next deploy. Saved finds are in the Netlify Blobs store `finds`.
 

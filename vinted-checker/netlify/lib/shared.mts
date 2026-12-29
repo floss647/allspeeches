@@ -3,7 +3,10 @@ import Anthropic from '@anthropic-ai/sdk'
 import { jsonSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/json-schema'
 
 declare const Netlify: { env: { get(k: string): string | undefined } } | undefined
-export const env = (k: string) => (typeof Netlify !== 'undefined' ? Netlify!.env.get(k) : process.env[k])
+const read = (k: string) => (typeof Netlify !== 'undefined' ? Netlify!.env.get(k) : process.env[k])?.trim()
+/** The keys were saved in Netlify under these other names, so both spellings work. */
+const ALSO: Record<string, string> = { CLAUDE_API_KEY: 'Calude_apikey', SEARCHAPI_KEY: 'search_apikey' }
+export const env = (k: string) => read(k) || (ALSO[k] ? read(ALSO[k]) : undefined)
 
 /** An error whose message is safe to show in the app. */
 export class AppError extends Error {

@@ -18,16 +18,16 @@ export default route(async req => {
   const name = t(b?.name, 200), condition = t(b?.condition, 300), wider = t(b?.search_wider, 100)
   let search = t(b?.search, 100)
   if (!name || !search) throw new AppError(400, 'Add some search words first.')
-  let list = await searchVinted(search)
+  let { list, source } = await searchVinted(search)
   if (list.length < 5 && wider && wider.toLowerCase() !== search.toLowerCase()) {
-    const more = await searchVinted(wider), ids = new Set(list.map(l => l.id))
+    const { list: more } = await searchVinted(wider), ids = new Set(list.map(l => l.id))
     list = [...list, ...more.filter(l => !ids.has(l.id))]; search = wider
   }
   list = list.slice(0, 96)
-  if (!list.length) return { search, scanned: 0, stats: null, listings: [], demand: 'slow', why: '' }
+  if (!list.length) return { search, source, scanned: 0, stats: null, listings: [], demand: 'slow', why: '' }
   if (!env('CLAUDE_API_KEY')) {
     const m = matchWords(list, search).sort((x, y) => x.price - y.price)
-    return { search, scanned: list.length, stats: summarise(m), listings: m, demand: null, why: '' }
+    return { search, source, scanned: list.length, stats: summarise(m), listings: m, demand: null, why: '' }
   }
   const rows = list.map((l, i) => [i, l.title, l.brand, l.size, l.condition, '£' + l.price, l.likes + ' likes'].join(' | ')).join('\n')
   const a = await askClaude<{ matches: number[]; likely: number; demand: string; why: string }>([{ type: 'text', text: `A UK private seller is deciding whether to buy this in a charity shop and resell it on Vinted: ${name}. Condition: ${condition || 'not stated'}.
@@ -39,6 +39,6 @@ Below are live Vinted UK listings (number | title | brand | size | condition | a
 
 ${rows}` }], schema, 24_000)
   const matches = [...new Set(a.matches)].flatMap(i => (list[i] ? [list[i]] : []))
-  return { search, scanned: list.length, stats: summarise(matches, a.likely), listings: matches.sort((x, y) => x.price - y.price), demand: a.demand, why: a.why }
+  return { search, source, scanned: list.length, stats: summarise(matches, a.likely), listings: matches.sort((x, y) => x.price - y.price), demand: a.demand, why: a.why }
 })
 export const config: Config = { path: '/api/prices', method: 'POST', rateLimit: { windowSize: 60, windowLimit: 15, aggregateBy: ['ip', 'domain'] } }

@@ -44,9 +44,18 @@ test('prices: widens a thin search, and reports nothing found', async () => {
   vinted = () => Response.json({ organic_results: [] })
   j = await (await prices(req({ name: 'a', search: 'narrow' }))).json(); assert.equal(j.stats, null)
 })
-test('prices: a rejected key gives a clear message', async () => {
-  vinted = () => Response.json({ error: 'Invalid API key.' }, { status: 401 })
-  const r = await prices(req({ name: 'a', search: 'b' })); assert.equal(r.status, 503); assert.match((await r.json()).error, /SEARCHAPI_KEY/)
+test('prices: a rejected or used-up SearchApi key falls back to Vinted', async () => {
+  for (const status of [401, 429]) {
+    vinted = () => Response.json({ error: 'no' }, { status }); page = () => new Response(card(1, 'Barbour jacket, brand: Barbour, 10.00 £, 12.00 £') + card(2, 'Barbour coat, brand: Barbour, 20.00 £, 22.00 £'))
+    const j = await (await prices(req({ name: 'a', search: 'b' }))).json(); assert.equal(j.source, 'vinted'); assert.equal(j.scanned, 2)
+  }
+})
+test('keys saved under the live project’s names work', async () => {
+  const { CLAUDE_API_KEY, SEARCHAPI_KEY } = process.env; delete process.env.CLAUDE_API_KEY; delete process.env.SEARCHAPI_KEY
+  process.env.Calude_apikey = ' c2 '; process.env.search_apikey = 's2'
+  const j = await (await prices(req({ name: 'a', search: 'b' }))).json(); assert.equal(j.source, 'searchapi')
+  assert.equal(new Headers(calls.at(-1)[1].headers).get('authorization'), 'Bearer c2')
+  delete process.env.Calude_apikey; delete process.env.search_apikey; Object.assign(process.env, { CLAUDE_API_KEY, SEARCHAPI_KEY })
 })
 test('identify validates photos and sends them', async () => {
   assert.equal((await identify(req({ images: [] }))).status, 400); assert.equal(calls.length, 0)
