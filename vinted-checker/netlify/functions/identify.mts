@@ -31,6 +31,6 @@ export default route(async req => {
   return askClaude([
     ...images.map((data: string) => ({ type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data } })),
     { type: 'text', text: PROMPT },
-  ], schema, 50_000)
+  ], schema, 27_000)
 })
 export const config: Config = { path: '/api/identify', method: 'POST', rateLimit: { windowSize: 60, windowLimit: 15, aggregateBy: ['ip', 'domain'] } }

@@ -54,6 +54,7 @@ a.btn{color:#fff;text-decoration:none}a.quiet{color:var(--link)}
 main{padding-bottom:60px}
 .item{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 14px;padding:16px 0;border-bottom:1px solid var(--line)}
 .item img,.item .no{width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--line)}
+.idea{padding:18px 0;border-bottom:1px solid var(--line)}.idea h2{margin:0;font-size:21px}.idea p{margin:6px 0 0}.idea .hot{font-weight:600}.idea a{display:inline-flex;align-items:center;min-height:44px}
 .item b{line-height:1.2;overflow-wrap:anywhere}.item>.w{grid-column:1/-1}
 summary{min-height:44px;display:flex;align-items:center;color:var(--link);font-weight:600;cursor:pointer}
 summary::before{content:"+";width:1.1em}details[open]>summary::before{content:"–"}
@@ -66,7 +67,7 @@ summary::before{content:"+";width:1.1em}details[open]>summary::before{content:"�
 .hits b{display:block;font-size:19px;margin-top:6px}.hits span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 </style></head><body>
 <header class="top"><div class="in">
-<nav><button id="tab-check" aria-current="page">Check</button><button id="tab-finds">My finds</button></nav>
+<nav><button id="tab-check" aria-current="page">Check</button><button id="tab-ideas">Look for</button><button id="tab-finds">My finds</button></nav>
 <section id="lock" hidden><h1>Enter your access code</h1><p>You only need to do this once on this phone.</p><form id="lockf"><div class="row"><label class="f">Access code<input id="code" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button class="go" id="unlock">Unlock</button></div></form><div class="msg" id="lockmsg" role="alert" hidden></div></section>
 <section id="capture">
 <h1>Worth selling on Vinted?</h1>
@@ -100,6 +101,7 @@ summary::before{content:"+";width:1.1em}details[open]>summary::before{content:"�
 <section id="settings"><details><summary>My profit rules</summary>
 <div class="row"><label class="f">Least profit I want, £<input id="minp" inputmode="decimal"></label><label class="f">Packaging per item, £<input id="pack" inputmode="decimal"></label></div>
 <p class="soft" style="margin-top:10px">Vinted takes no selling fee from private UK sellers, and the buyer pays postage, so profit is sale price minus shop price and packaging.</p></details></section>
+<section id="ideas" hidden><h1>What to look for</h1><p id="inote" class="soft">Loading…</p><div id="ilist"></div><div class="row"><button class="quiet" id="iretry" hidden>Try again</button></div></section>
 <section id="finds" hidden><h1>My finds</h1><p id="fnote" class="soft">Loading your finds…</p><dl class="sum" id="totals"></dl><div id="list"></div></section>
 </main>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" hidden>Undo</button></div>

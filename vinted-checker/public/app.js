@@ -99,7 +99,7 @@ $('bought').onclick=async()=>{const r=R;if(r.price===null){toast('Add the shop p
 const attempt=async(fn,ok,undo)=>{try{await fn();toast(ok,undo)}catch(e){toast(e.message)}};
 const rowFor=f=>{const sold=num(f.sold),paid=num(f.paid)??0,g=sold===null?0:sold-paid-(num(f.pack)??0);
  const inp=el('input',{id:'sold-'+f.id,inputMode:'decimal',placeholder:String(num(f.likely)??''),autocomplete:'off'});
- const act=sold===null?[el('div',{className:'row w'},el('label',{className:'f'},'Sold for, £',inp),el('button',{textContent:'Mark sold',onclick(){const n=num(inp.value);if(n===null){toast('Enter what it sold for');inp.focus();return}attempt(()=>put({...f,sold:n}),'Marked as sold')}}))]:[];
+ const act=sold===null?[el('div',{className:'row w'},el('label',{className:'f'},'Sold for, £',inp),el('button',{textContent:'Mark sold',onclick(){const n=num(inp.value);if(n===null){toast('Enter what it sold for');inp.focus();return}attempt(()=>put({...f,sold:n,soldAt:Date.now()}),'Marked as sold')}}))]:[];
  const more=el('details',{className:'w'},el('summary',{textContent:'Listing and options'}),el('p',{textContent:str(f.title),style:'font-weight:600'}),el('p',{textContent:str(f.desc),style:'white-space:pre-line'}),
   el('div',{className:'row'},el('button',{className:'quiet',textContent:'Copy listing',onclick:()=>copy(str(f.title)+'\n\n'+str(f.desc))}),
   ...(sold!==null?[el('button',{className:'quiet',textContent:'Mark unsold',onclick:()=>attempt(()=>put({...f,sold:null}),'Marked as unsold')})]:[]),
@@ -109,10 +109,24 @@ const drawFinds=()=>{if(!finds)return;const s=[...finds].sort((a,b)=>(num(a.sold
  $('fnote').textContent=s.length?'Enter what each item sold for to track your real profit.':'Nothing here yet. Check an item, tap “I bought it”, and it will appear here with its listing draft.';
  $('totals').replaceChildren(...(s.length?pairs([[gbp(done.reduce((t,f)=>t+num(f.sold)-(num(f.paid)??0)-(num(f.pack)??0),0)),'Profit on '+done.length+' sold'],[gbp(s.reduce((t,f)=>t+(num(f.paid)??0),0)),'Spent in shops'],[String(s.length-done.length),'Still to sell']]):[]));
  $('list').replaceChildren(...s.map(rowFor))};
-const view=()=>{const l=!code||(!finds&&!recall('code')),c=tab==='check';for(const[i,on]of[['tab-check',c],['tab-finds',!c]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
- $('lock').hidden=!l;$('tab-check').hidden=$('tab-finds').hidden=l;$('capture').hidden=l||!c||!!R;$('verdict').hidden=$('result').hidden=l||!c||!R;$('settings').hidden=l||!c;$('finds').hidden=l||c};
+const view=()=>{const l=!code||(!finds&&!recall('code')),c=tab==='check';for(const[i,on]of[['tab-check',c],['tab-ideas',tab==='ideas'],['tab-finds',tab==='finds']])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
+ $('lock').hidden=!l;$('tab-check').hidden=$('tab-ideas').hidden=$('tab-finds').hidden=l;$('capture').hidden=l||!c||!!R;$('verdict').hidden=$('result').hidden=l||!c||!R;$('settings').hidden=l||!c;$('finds').hidden=l||tab!=='finds';$('ideas').hidden=l||tab!=='ideas'};
 $('tab-check').onclick=()=>{tab='check';view()};$('tab-finds').onclick=()=>{tab='finds';view();load()};
 {const l=recall('last');if(l?.R?.name){R=l.R;savedId=l.savedId}}
+/* what to look for: a weekly list, refreshed only when this tab is opened */
+let ideas=null,looking=false;
+const drawIdeas=()=>{const all=(ideas?.ideas||[]).map(i=>({...i,top:Math.floor((i.likely-rules.pack-rules.min)*2)/2})),good=all.filter(i=>i.liked>=30&&i.top>=1);
+ $('ilist').replaceChildren(...good.map(i=>el('article',{className:'idea'},el('h2',{textContent:str(i.name)}),el('p',{className:'hot',textContent:(i.liked>=50?'In demand: ':'Steady interest: ')+i.liked+'% of the newest adverts already have likes'}),el('p',{textContent:`Pay up to ${gbp(i.top)}. Sellers typically ask about ${gbp(i.middle)}.`}),el('p',{textContent:str(i.why)+' '+str(i.tip)}),el('a',{href:'https://www.vinted.co.uk/catalog?search_text='+encodeURIComponent(i.search),target:'_blank',rel:'noopener',textContent:'See on Vinted'}))));
+ if(ideas&&!looking)$('inote').textContent=(good.length?'Most wanted first. Prices vary, so still check each item before you buy.':'Nothing passed your profit rules this week. Lower the least profit you want on the Check tab to see more.')+' Updated '+new Date(ideas.at).toLocaleDateString('en-GB',{day:'numeric',month:'long'})+'.'};
+const loadIdeas=async()=>{if(looking)return;looking=true;$('iretry').hidden=true;
+ try{if(!ideas)ideas=(await api('ideas')).list;drawIdeas();
+  if(!ideas||Date.now()-ideas.at>7*864e5){$('inote').textContent='Making this week’s list. It takes about a minute, so keep the app open.';
+   for(let n=0;n<20;n++){const j=await post('ideas',{});if(j.list){ideas=j.list;break}$('inote').textContent=`Checking live demand on Vinted: ${j.done} of ${j.total} done.`}}
+  looking=false;if(ideas)drawIdeas();else throw Error('The list isn’t finished yet.')
+ }catch(e){$('inote').textContent=e.message+(ideas?' Showing the last list for now.':'');$('iretry').hidden=false}
+ finally{looking=false}};
+$('iretry').onclick=loadIdeas;$('tab-ideas').onclick=()=>{tab='ideas';view();loadIdeas()};
+
 /* An item can arrive in the address (#q=words&p=price&n=name&t=title&d=description) from the photo page */
 const take=()=>{const h=new URLSearchParams(location.hash.slice(1)),g=(k,n)=>(h.get(k)||'').trim().slice(0,n);if(!g('q',100))return false;
  handed={q:g('q',100),n:g('n',200),t:g('t',150),d:g('d',1500)};history.replaceState(null,'',location.pathname);R=null;tab='check';$('what').value=handed.q;$('price').value=g('p',12);view();if(!$('lock').hidden)return true;$('go').click();return true};

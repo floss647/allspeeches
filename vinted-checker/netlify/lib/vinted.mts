@@ -21,10 +21,10 @@ export function parseCatalogue(html: string): Listing[] {
 
 /** One ordinary page request per check, under the app's own name. If Vinted says no,
  *  the app stops and says so: no disguises, retries or rotating addresses. */
-async function fromVinted(q: string): Promise<Listing[]> {
+async function fromVinted(q: string, newest = false): Promise<Listing[]> {
   let res: Response, html: string
   try {
-    res = await fetch('https://www.vinted.co.uk/catalog?' + new URLSearchParams({ search_text: q }), { headers: { 'user-agent': 'charity-shop-checker/1.0', 'accept-language': 'en-GB' }, signal: AbortSignal.timeout(16_000) })
+    res = await fetch('https://www.vinted.co.uk/catalog?' + new URLSearchParams({ search_text: q, ...(newest && { order: 'newest_first' }) }), { headers: { 'user-agent': 'charity-shop-checker/1.0', 'accept-language': 'en-GB' }, signal: AbortSignal.timeout(16_000) })
     html = await res.text()
   } catch (e) { console.error(e); throw new AppError(504, 'Vinted didn’t answer. Please try again.') }
   if (!res.ok) { console.error('Vinted', res.status); throw new AppError(502, 'Vinted isn’t letting the app read prices at the moment. Use the Open on Vinted button instead.') }
@@ -46,6 +46,9 @@ async function fromSearchApi(q: string, key: string): Promise<Listing[]> {
   if (/no results|did(n't| not) return any/i.test(String(j?.error))) return []
   throw new AppError(502, 'The Vinted price search failed. Please try again.')
 }
+
+/** For the ideas list. Always Vinted's page, to keep SearchApi's searches for checks in the shop. */
+export const newestOnVinted = (q: string) => fromVinted(q, true)
 
 /** SearchApi when its key is set; Vinted's own search page without one, or when the key is refused or used up. */
 export async function searchVinted(q: string): Promise<{ list: Listing[]; source: 'vinted' | 'searchapi' }> {

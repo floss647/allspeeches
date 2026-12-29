@@ -16,6 +16,8 @@ Another page can hand an item over in the address: `/#q=levis+501&p=6&n=name&t=t
 
 The live project has the keys saved as `Calude_apikey` and `search_apikey`; `shared.mts` accepts those names too.
 
+The Look for tab (`/api/ideas`) makes a list at most once a week, and only when opened: Claude suggests 20 things for the season, then one Vinted page each shows what share of the newest adverts already have likes. Total likes were tried first and did not separate wanted items from unwanted ones. The list is in the Blobs store `ideas`; Vinted publishes no sales figures.
+
 Changed variables take effect on the next deploy. Saved finds are in the Netlify Blobs store `finds`.
 
     npm install

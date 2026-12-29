@@ -2,16 +2,25 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { matchWords, summarise, toListings } from '../netlify/lib/pricing.mts'
 import { parseCatalogue } from '../netlify/lib/vinted.mts'
+import ideas, { interest } from '../netlify/functions/ideas.mts'
 import prices from '../netlify/functions/prices.mts'
 import identify from '../netlify/functions/identify.mts'
 
 process.env.APP_CODE = 'right-code'; process.env.SEARCHAPI_KEY = 's'; process.env.CLAUDE_API_KEY = 'c'
 const item = (id, price, x = {}) => ({ item_id: id, title: 'Barbour ' + id, brand: 'Barbour', extracted_price: price, extracted_total_price: price + 2, currency: 'GBP', likes: 3, link: 'https://www.vinted.co.uk/items/' + id, thumbnail: 'https://images1.vinted.net/' + id, ...x })
 const req = (b, code = 'right-code') => new Request('https://x/api', { method: 'POST', headers: { 'x-app-code': code }, body: JSON.stringify(b) })
+const blobs = new Map()
 let calls, vinted, reply, page
 globalThis.fetch = async (u, o) => {
   u = String(u?.url ?? u); calls.push([u, o])
-  if (u.includes('vinted.co.uk/catalog')) return page()
+  if (u.includes('blobs.test')) {
+    const x = new URL(u), k = x.pathname, m = (o?.method || 'get').toUpperCase()
+    if (m === 'PUT') { blobs.set(k, String(o.body)); return new Response() }
+    if (m === 'DELETE') { blobs.delete(k); return new Response(null, { status: 204 }) }
+    if (x.pathname.endsWith('finds')) return Response.json({ blobs: [], directories: [] })
+    return blobs.has(k) ? new Response(blobs.get(k)) : new Response('', { status: 404 })
+  }
+  if (u.includes('vinted.co.uk/catalog')) return page(new URL(u).searchParams)
   if (u.includes('searchapi')) return vinted(new URL(u).searchParams.get('q'))
   return Response.json({ id: 'm', type: 'message', role: 'assistant', model: 'claude-opus-5-6', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(reply) }], usage: { input_tokens: 1, output_tokens: 1 } })
 }
@@ -82,4 +91,21 @@ test('works with no keys, under its own name, and stops when refused', async () 
   calls = []; page = () => new Response('no', { status: 403 })
   assert.equal((await prices(req({ name: 'a', search: 'b' }))).status, 502); assert.equal(calls.length, 1)
   Object.assign(process.env, { SEARCHAPI_KEY, CLAUDE_API_KEY })
+})
+
+test('ideas: picks once, checks a few at a time, ranks by new adverts liked, resumes, refreshes weekly', async () => {
+  process.env.NETLIFY_BLOBS_CONTEXT = btoa(JSON.stringify({ siteID: 's', token: 't', edgeURL: 'https://blobs.test', uncachedEdgeURL: 'https://blobs.test' }))
+  const names = ['aaa', 'bbb', 'ccc', 'ddd', 'eee', 'fff', 'fff', 'ggg']
+  reply = { ideas: names.map(n => ({ name: n, search: n, why: 'w', tip: 't' })) }
+  let fail = false, n = 0
+  page = q => { const s = q.get('search_text'); assert.equal(q.get('order'), 'newest_first'); if (fail) return new Response('', { status: 403 }); if (s === 'ggg') throw new DOMException('slow', 'TimeoutError'); return new Response(Array.from({ length: s === 'ggg' ? 3 : 20 }, () => card(++n, `${s} coat, brand: X, 20.00 £, 22.00 £`, s === 'fff' && n % 2 ? 4 : 0)).join('')) }
+  const go = async () => { const r = await ideas(req({})); return [r.status, await r.json()] }
+  assert.deepEqual(await go(), [200, { done: 0, total: 7 }])
+  assert.deepEqual(await go(), [200, { done: 5, total: 7 }])
+  fail = true; assert.equal((await go())[0], 502); fail = false
+  const [, { list }] = await go()
+  assert.deepEqual([list.ideas.length, list.ideas[0].name, list.ideas[0].liked, list.ideas[1].liked], [6, 'fff', 50, 0])
+  calls = []; assert.equal((await go())[1].list.at, list.at)
+  assert.equal(calls.filter(c => !c[0].includes('blobs.test')).length, 0)
+  assert.equal(interest([]).liked, 0); delete process.env.NETLIFY_BLOBS_CONTEXT
 })
