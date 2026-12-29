@@ -6,7 +6,7 @@ const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.ap
 const str=v=>typeof v==='string'?v.trim():'';
 const keep=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
-let photos=[],R=null,ctl=null,savedId=null,tab='check',finds=null,tt,code=recall('code')||'',ai=!!recall('ai');
+let photos=[],R=null,ctl=null,savedId=null,tab='check',finds=null,tt,handed=null,code=recall('code')||'',ai=!!recall('ai');
 let rules={min:5,pack:.5};{const s=recall('rules');if(s&&num(s.min)!==null&&num(s.pack)!==null)rules=s}
 $('minp').value=rules.min;$('pack').value=rules.pack;
 
@@ -23,7 +23,7 @@ const mode=()=>{$('taghelp').textContent=ai?'Then add the brand label and price 
 
 /* access code */
 $('lockf').onsubmit=async e=>{e.preventDefault();$('unlock').disabled=true;$('lockmsg').hidden=true;code=$('code').value.trim().toLowerCase();
- try{takeFinds(await api('finds'));keep('code',code);$('code').value='';drawFinds()}catch(x){code='';$('lockmsg').textContent=x.message;$('lockmsg').hidden=false}
+ try{takeFinds(await api('finds'));keep('code',code);$('code').value='';drawFinds();if(handed&&!R)setTimeout(()=>$('go').click())}catch(x){code='';$('lockmsg').textContent=x.message;$('lockmsg').hidden=false}
  $('unlock').disabled=false;view()};
 
 /* photos */
@@ -41,7 +41,7 @@ const getPrices=async(r,signal)=>{const j=await post('prices',{name:r.name,condi
 $('go').onclick=async()=>{if(ctl)return;const what=$('what').value.trim();if(!what&&!(ai&&photos.length)){say(ai?'Take a photo or type what it is.':'Type the brand and item, such as Barbour Bedale jacket.');$('what').focus();return}
  const typed=$('price').value.trim(),p=num(typed);if(typed&&p===null){say('That price isn’t a number. Try something like 3.50.');return}
  const c=ctl=new AbortController();busy(true);say(what?'Checking live Vinted prices…':'Working out what it is…');
- try{const j=what?{identified:true,name:what,shop_price:null,condition:'',search:what,search_wider:'',allowed:true,not_allowed_reason:'',checks:[],title:what,description:''}:await post('identify',{images:photos.map(x=>x.url.split(',')[1])},c.signal);
+ try{const h=handed?.q===what?handed:null,j=what?{identified:true,name:h?.n||what,shop_price:null,condition:'',search:what,search_wider:'',allowed:true,not_allowed_reason:'',checks:[],title:h?.t||what,description:h?.d||''}:await post('identify',{images:photos.map(x=>x.url.split(',')[1])},c.signal);
   if(!j.identified){say(str(j.problem)||'Couldn’t tell what this is. Add a clearer photo or the brand label.');return}
   const t=photos.length?await shrink(photos[0].blob,120,.6).catch(()=>null):null;
   const r={name:str(j.name)||'Unnamed item',price:p??num(j.shop_price),read:p===null&&num(j.shop_price)!==null,allowed:j.allowed,banned:str(j.not_allowed_reason),condition:str(j.condition),checks:j.checks.filter(x=>str(x)).slice(0,4),search:str(j.search)||str(j.name),wider:str(j.search_wider),title:str(j.title),desc:str(j.description),thumb:t?t.url:'',m:null,demand:'steady',why:'',err:''};
@@ -113,5 +113,9 @@ const view=()=>{const l=!code||(!finds&&!recall('code')),c=tab==='check';for(con
  $('lock').hidden=!l;$('tab-check').hidden=$('tab-finds').hidden=l;$('capture').hidden=l||!c||!!R;$('verdict').hidden=$('result').hidden=l||!c||!R;$('settings').hidden=l||!c;$('finds').hidden=l||c};
 $('tab-check').onclick=()=>{tab='check';view()};$('tab-finds').onclick=()=>{tab='finds';view();load()};
 {const l=recall('last');if(l?.R?.name){R=l.R;savedId=l.savedId}}
-mode();R?showResult():view();if(code)load();
+/* An item can arrive in the address (#q=words&p=price&n=name&t=title&d=description) from the photo page */
+const take=()=>{const h=new URLSearchParams(location.hash.slice(1)),g=(k,n)=>(h.get(k)||'').trim().slice(0,n);if(!g('q',100))return false;
+ handed={q:g('q',100),n:g('n',200),t:g('t',150),d:g('d',1500)};history.replaceState(null,'',location.pathname);R=null;tab='check';$('what').value=handed.q;$('price').value=g('p',12);view();if(!$('lock').hidden)return true;$('go').click();return true};
+addEventListener('hashchange',take);
+mode();if(!take())R?showResult():view();if(code)load();
 }

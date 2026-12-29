@@ -12,6 +12,8 @@ It is a separate Netlify project (`charity-shop-checker`) and is not part of the
 
 Without `SEARCHAPI_KEY`, each check makes one or two requests to Vinted's public search page under the app's own name. Vinted's robots.txt allows that page, but its terms forbid scraping, so keep it to personal, one-at-a-time use. If Vinted refuses, the app says so and does not try to get round it.
 
+Another page can hand an item over in the address: `/#q=levis+501&p=6&n=name&t=title&d=description` fills the form and runs the check. A private Claude page uses this to read photos on the owner's Claude plan.
+
 Changed variables take effect on the next deploy. Saved finds are in the Netlify Blobs store `finds`.
 
     npm install
