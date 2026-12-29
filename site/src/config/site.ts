@@ -55,6 +55,23 @@ export const SITE = {
   // Coaching pages (used to tell a coaching enquiry from a speechwriting one).
   coachingPaths: ['/speech-coaching', '/communication-coaching', '/wedding-speech-coaching', '/executive-speaking-coaching', '/young-speakers'],
 
+  // Google Ads conversion tracking (account AW-968218322). Each enquiry type
+  // fires its own conversion action; a blank label fires nothing.
+  //   speechwriting: contact-form speech enquiries
+  //   coaching:      coaching enquiries (contact form coaching option, coaching
+  //                  form) and Calendly bookings on the coaching pages
+  //   booking:       "request a call" pop-up on non-coaching pages
+  googleAdsId: 'AW-968218322',
+  adsLabels: {
+    speechwriting: '2zCFCITfnMEcENKt180D',
+    coaching: '3rqoCN6BwMIdENKt180D',
+    booking: 'kKWRCODloPccENKt180D',
+  },
+
+  // Meta (Facebook / Instagram) pixel ID from Meta Events Manager. Blank = off.
+  // Loaded only with marketing consent; every enquiry fires a Meta "Lead".
+  metaPixelId: '',
+
   // GA4 Measurement ID (reuses the existing property so history is preserved).
   // Loads via gtag only after the visitor accepts cookies.
   ga4Id: 'G-99R1G1B2LC',

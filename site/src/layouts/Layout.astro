@@ -98,10 +98,11 @@ const allSchemas: Record<string, any>[] = [
         return ctx;
       };
 
-      // Records a lead in Google Analytics as the event generate_lead
+      // Records a lead in Google Analytics as the event generate_lead, and as
+      // a Google Ads conversion and Meta Lead where consent allows
       // (mark it as a key event in GA4). lead_type: speechwriting, coaching,
       // call_request or coaching_call. Never throws.
-      window.asgsTrackLead = function (leadType, ctx) {
+      window.asgsTrackLead = function (leadType, ctx, txn) {
         try {
           if (typeof window.gtag !== 'function') return;
           ctx = ctx || window.asgsLeadContext();
@@ -111,6 +112,8 @@ const allSchemas: Record<string, any>[] = [
             enquiry_page: ctx.enquiry_page,
             landing_page: ctx.landing_page,
           });
+          // Google Ads conversion and Meta Lead (CookieConsent.astro).
+          if (typeof window.asgsAdLead === 'function') window.asgsAdLead(leadType, txn);
         } catch (e) {}
       };
     </script>
