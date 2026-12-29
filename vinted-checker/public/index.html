@@ -59,6 +59,7 @@ summary{min-height:44px;display:flex;align-items:center;color:var(--link);font-w
 summary::before{content:"+";width:1.1em}details[open]>summary::before{content:"–"}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:608px;margin:auto;background:#141830;color:#fff;border:1px solid #ffffff55;padding:8px 14px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
 #toast button{background:none;color:var(--yellow);min-height:44px;padding:4px 10px}
+#capture{display:flex;flex-direction:column}#capture.typed #ask{order:-1}#capture.typed h1{order:-2}#capture.typed .msg{order:-1}#capture.typed .tag{min-height:200px;width:100%}
 .hits{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -16px 0;padding:4px 16px 10px}
 .hits a{flex:0 0 116px;scroll-snap-align:start;scroll-margin-left:16px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.25}
 .hits img,.hits .no{display:block;width:116px;height:146px;object-fit:cover;border-radius:10px;background:var(--line)}
@@ -69,13 +70,14 @@ summary::before{content:"+";width:1.1em}details[open]>summary::before{content:"�
 <section id="lock" hidden><h1>Enter your access code</h1><p>You only need to do this once on this phone.</p><form id="lockf"><div class="row"><label class="f">Access code<input id="code" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button class="go" id="unlock">Unlock</button></div></form><div class="msg" id="lockmsg" role="alert" hidden></div></section>
 <section id="capture">
 <h1>Worth selling on Vinted?</h1>
-<label class="tag" id="bigtag"><input type="file" id="cam-file" accept="image/*" capture="environment">
+<label class="tag" id="bigtag" hidden><input type="file" id="cam-file" accept="image/*" capture="environment">
 <svg width="66" height="54" viewBox="0 0 66 54" aria-hidden="true"><path fill="#141830" d="M22 0h22l6 9h10a6 6 0 0 1 6 6v33a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V15a6 6 0 0 1 6-6h10z"/><circle cx="33" cy="30" r="14" fill="#ffe04a"/><circle cx="33" cy="30" r="8" fill="#141830"/></svg>
-<strong>Photo the item</strong><span>Then add the brand label and price tag</span></label>
+<strong>Photo the item</strong><span id="taghelp"></span></label>
 <div class="pics" id="pics"></div>
 <div class="row" id="more"><label class="btn quiet" id="addlab" hidden><input type="file" id="add-file" accept="image/*" capture="environment">Add another photo</label><label class="btn quiet"><input type="file" id="lib-file" accept="image/*" multiple>Choose from photos</label></div>
-<div id="ask" hidden>
-<div class="row"><label class="f">Shop price, £ (blank if it’s in a photo)<input id="price" inputmode="decimal" autocomplete="off" placeholder="3.50"></label></div>
+<div id="ask">
+<div class="row"><label class="f"><span id="whatlab">What is it? Brand and item</span><input id="what" autocomplete="off" enterkeyhint="search" placeholder="Barbour Bedale jacket"></label></div>
+<div class="row"><label class="f"><span id="pricelab">Shop price, £</span><input id="price" inputmode="decimal" autocomplete="off" placeholder="3.50"></label></div>
 <div class="row"><button class="go" id="go">Check it</button></div></div>
 <div class="msg" id="msg" role="status" hidden></div>
 <div class="row"><button class="quiet" id="stop" hidden>Stop</button></div>

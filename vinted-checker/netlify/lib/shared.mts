@@ -34,7 +34,7 @@ export async function askClaude<T>(content: Anthropic.ContentBlockParam[], schem
   // Own key name and explicit address: otherwise Netlify's AI Gateway would step in
   // and spend the hosting credits shared by every site on the team.
   const apiKey = env('CLAUDE_API_KEY')
-  if (!apiKey) throw new AppError(503, 'The Claude key hasn’t been added in Netlify yet.')
+  if (!apiKey) throw new AppError(503, 'Photo recognition isn’t switched on yet. Type the brand and item instead.')
   const client = new Anthropic({ apiKey, baseURL: 'https://api.anthropic.com', maxRetries: 0, timeout })
   try {
     const r = await client.messages.parse({

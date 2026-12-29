@@ -1,15 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { summarise, toListings } from '../netlify/lib/pricing.mts'
+import { matchWords, summarise, toListings } from '../netlify/lib/pricing.mts'
+import { parseCatalogue } from '../netlify/lib/vinted.mts'
 import prices from '../netlify/functions/prices.mts'
 import identify from '../netlify/functions/identify.mts'
 
 process.env.APP_CODE = 'right-code'; process.env.SEARCHAPI_KEY = 's'; process.env.CLAUDE_API_KEY = 'c'
 const item = (id, price, x = {}) => ({ item_id: id, title: 'Barbour ' + id, brand: 'Barbour', extracted_price: price, extracted_total_price: price + 2, currency: 'GBP', likes: 3, link: 'https://www.vinted.co.uk/items/' + id, thumbnail: 'https://images1.vinted.net/' + id, ...x })
 const req = (b, code = 'right-code') => new Request('https://x/api', { method: 'POST', headers: { 'x-app-code': code }, body: JSON.stringify(b) })
-let calls, vinted, reply
+let calls, vinted, reply, page
 globalThis.fetch = async (u, o) => {
   u = String(u?.url ?? u); calls.push([u, o])
+  if (u.includes('vinted.co.uk/catalog')) return page()
   if (u.includes('searchapi')) return vinted(new URL(u).searchParams.get('q'))
   return Response.json({ id: 'm', type: 'message', role: 'assistant', model: 'claude-opus-5-6', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(reply) }], usage: { input_tokens: 1, output_tokens: 1 } })
 }
@@ -50,4 +52,25 @@ test('identify validates photos and sends them', async () => {
   assert.equal((await identify(req({ images: [] }))).status, 400); assert.equal(calls.length, 0)
   reply = { identified: true, name: 'x' }; assert.equal((await identify(req({ images: ['aGk='] }))).status, 200)
   assert.equal(JSON.parse(calls[0][1].body).messages[0].content[0].source.data, 'aGk=')
+})
+
+const card = (id, alt, likes = 25) => `<img src="https://images1.vinted.net/t/${id}.webp?s=1&amp;x=2" alt="${alt}" class="c" data-testid="product-item-id-${id}--image--img"/><button aria-label="Add to favourites, favourited by ${likes} users" data-testid="product-item-id-${id}--favourite" type="button">`
+test('reads a Vinted search page', () => {
+  const l = parseCatalogue(card(11, 'Barbour wax jacket, brand: Barbour, condition: Very good, size: XL, 150.00 £, 158.20 £') + card(12, 'Men&#x27;s Levi&#39;s, W32, brand: Levi&#39;s, condition: Good, 1,250.00 £, 1,300.00 £') + card(13, 'no price'))
+  assert.deepEqual(l[0], { id: '11', price: 150, title: 'Barbour wax jacket', brand: 'Barbour', size: 'XL', condition: 'Very good', likes: 25, link: 'https://www.vinted.co.uk/items/11', thumb: 'https://images1.vinted.net/t/11.webp?s=1&x=2' })
+  assert.equal(l.length, 2); assert.equal(l[1].title, "Men's Levi's, W32"); assert.equal(l[1].price, 1250); assert.equal(l[1].size, '')
+})
+test('word matching needs every search word', () => {
+  const l = [['Barbour Bedale jackets', 'Barbour'], ['Bedale wax jacket', 'Barbour'], ['Barbour gilet', 'Barbour'], ['Bedale jacket', 'Other']].map(([title, brand], i) => ({ id: i, title, brand, price: 1 }))
+  assert.deepEqual(matchWords(l, 'Barbour bedale jacket').map(x => x.id), [0, 1])
+})
+test('works with no keys, under its own name, and stops when refused', async () => {
+  const { SEARCHAPI_KEY, CLAUDE_API_KEY } = process.env; delete process.env.SEARCHAPI_KEY; delete process.env.CLAUDE_API_KEY
+  page = () => new Response([10, 20, 30, 40].map(n => card(n, `Barbour jacket, brand: Barbour, condition: Good, ${n}.00 £, ${n + 2}.00 £`)).join(''))
+  const j = await (await prices(req({ name: 'Barbour jacket', search: 'barbour jacket' }))).json()
+  assert.equal(j.stats.count, 4); assert.equal(j.stats.likely, 19.8); assert.equal(calls.length, 1)
+  assert.match(calls[0][1].headers['user-agent'], /^charity-shop-checker/)
+  calls = []; page = () => new Response('no', { status: 403 })
+  assert.equal((await prices(req({ name: 'a', search: 'b' }))).status, 502); assert.equal(calls.length, 1)
+  Object.assign(process.env, { SEARCHAPI_KEY, CLAUDE_API_KEY })
 })

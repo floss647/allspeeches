@@ -1,12 +1,12 @@
 import type { Config } from '@netlify/functions'
 import { getStore } from '@netlify/blobs'
-import { AppError, route } from '../lib/shared.mts'
+import { AppError, env, route } from '../lib/shared.mts'
 
 export default route(async req => {
   const store = getStore({ name: 'finds', consistency: 'strong' })
   if (req.method === 'GET') {
     const { blobs } = await store.list()
-    return (await Promise.all(blobs.map(b => store.get(b.key, { type: 'json' })))).filter(Boolean)
+    return { photos: Boolean(env('CLAUDE_API_KEY')), items: (await Promise.all(blobs.map(b => store.get(b.key, { type: 'json' })))).filter(Boolean) }
   }
   if (req.method === 'PUT') {
     const text = await req.text()

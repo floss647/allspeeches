@@ -6,7 +6,7 @@ const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.ap
 const str=v=>typeof v==='string'?v.trim():'';
 const keep=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
-let photos=[],R=null,ctl=null,savedId=null,tab='check',finds=null,tt,code=recall('code')||'';
+let photos=[],R=null,ctl=null,savedId=null,tab='check',finds=null,tt,code=recall('code')||'',ai=!!recall('ai');
 let rules={min:5,pack:.5};{const s=recall('rules');if(s&&num(s.min)!==null&&num(s.pack)!==null)rules=s}
 $('minp').value=rules.min;$('pack').value=rules.pack;
 
@@ -17,36 +17,41 @@ const api=async(path,opt={})=>{let r;try{r=await fetch('/api/'+path,{...opt,head
  if(!r.ok)throw Error(j?.error||(r.status===429?'Too many checks at once. Wait a minute and try again.':'Something went wrong. Please try again.'));return j};
 const post=(p,b,signal)=>api(p,{method:'POST',body:JSON.stringify(b),signal});
 
+/* Without a Claude key the app can't read photos, so typing leads and the photo is just for your records. */
+const takeFinds=j=>{finds=j.items;if(ai!==j.photos){ai=j.photos;keep('ai',ai);mode()}};
+const mode=()=>{$('taghelp').textContent=ai?'Then add the brand label and price tag':'Optional, kept with the item in My finds';$('whatlab').textContent=ai?'What is it? (blank if you’ve taken a photo)':'What is it? Brand and item';$('pricelab').textContent=ai?'Shop price, £ (blank if it’s in a photo)':'Shop price, £';$('capture').classList.toggle('typed',!ai);drawPics()};
+
 /* access code */
 $('lockf').onsubmit=async e=>{e.preventDefault();$('unlock').disabled=true;$('lockmsg').hidden=true;code=$('code').value.trim().toLowerCase();
- try{finds=await api('finds');keep('code',code);$('code').value='';drawFinds()}catch(x){code='';$('lockmsg').textContent=x.message;$('lockmsg').hidden=false}
+ try{takeFinds(await api('finds'));keep('code',code);$('code').value='';drawFinds()}catch(x){code='';$('lockmsg').textContent=x.message;$('lockmsg').hidden=false}
  $('unlock').disabled=false;view()};
 
 /* photos */
 const shrink=(src,max,q)=>new Promise((ok,no)=>{const u=URL.createObjectURL(src),i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,i.naturalWidth*k|0);c.height=Math.max(1,i.naturalHeight*k|0);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok({blob:b,url:c.toDataURL('image/jpeg',q)}):no(Error()),'image/jpeg',q)};i.onerror=()=>{URL.revokeObjectURL(u);no(Error())};i.src=u});
-const drawPics=()=>{const n=photos.length;$('bigtag').hidden=n>0;$('ask').hidden=!n;$('addlab').hidden=!n;$('more').hidden=n>=4;
+const drawPics=()=>{const n=photos.length;$('bigtag').hidden=n>0;$('addlab').hidden=!n;$('more').hidden=n>=4;
  $('pics').replaceChildren(...photos.map((p,i)=>el('div',{},el('img',{src:p.url,alt:'Photo '+(i+1)}),el('button',{textContent:'×',ariaLabel:'Remove photo '+(i+1),disabled:!!ctl,onclick(){photos=photos.filter(x=>x!==p);drawPics()}}))))};
 const add=async e=>{const fs=[...e.target.files];e.target.value='';say('');for(const f of fs){if(photos.length>=4){toast('Up to 4 photos per item');break}try{photos.push(await shrink(f,1400,.82))}catch{say('That photo couldn’t be opened. Try taking it again.')}drawPics()}};
 for(const i of['cam-file','add-file','lib-file'])$(i).onchange=add;
 
 /* check: 1. what is it, 2. live Vinted prices */
-const busy=b=>{$('go').disabled=b;$('go').textContent=b?'Checking…':'Check it';$('stop').hidden=!b;$('price').disabled=b;for(const i of['add-file','lib-file'])$(i).disabled=b;drawPics()};
+const busy=b=>{$('go').disabled=b;$('go').textContent=b?'Checking…':'Check it';$('stop').hidden=!b;$('price').disabled=$('what').disabled=b;for(const i of['add-file','lib-file'])$(i).disabled=b;drawPics()};
 const save=()=>keep('last',R?{R,savedId}:null);
 const getPrices=async(r,signal)=>{const j=await post('prices',{name:r.name,condition:r.condition,search:r.search,search_wider:r.wider},signal);
  Object.assign(r,{search:j.search||r.search,m:{stats:j.stats,scanned:j.scanned,listings:j.listings.slice(0,24)},demand:j.demand,why:str(j.why),err:''})};
-$('go').onclick=async()=>{if(ctl||!photos.length)return;
+$('go').onclick=async()=>{if(ctl)return;const what=$('what').value.trim();if(!what&&!(ai&&photos.length)){say(ai?'Take a photo or type what it is.':'Type the brand and item, such as Barbour Bedale jacket.');$('what').focus();return}
  const typed=$('price').value.trim(),p=num(typed);if(typed&&p===null){say('That price isn’t a number. Try something like 3.50.');return}
- const c=ctl=new AbortController();busy(true);say('Working out what it is…');
- try{const j=await post('identify',{images:photos.map(x=>x.url.split(',')[1])},c.signal);
+ const c=ctl=new AbortController();busy(true);say(what?'Checking live Vinted prices…':'Working out what it is…');
+ try{const j=what?{identified:true,name:what,shop_price:null,condition:'',search:what,search_wider:'',allowed:true,not_allowed_reason:'',checks:[],title:what,description:''}:await post('identify',{images:photos.map(x=>x.url.split(',')[1])},c.signal);
   if(!j.identified){say(str(j.problem)||'Couldn’t tell what this is. Add a clearer photo or the brand label.');return}
-  const t=await shrink(photos[0].blob,120,.6).catch(()=>null);
+  const t=photos.length?await shrink(photos[0].blob,120,.6).catch(()=>null):null;
   const r={name:str(j.name)||'Unnamed item',price:p??num(j.shop_price),read:p===null&&num(j.shop_price)!==null,allowed:j.allowed,banned:str(j.not_allowed_reason),condition:str(j.condition),checks:j.checks.filter(x=>str(x)).slice(0,4),search:str(j.search)||str(j.name),wider:str(j.search_wider),title:str(j.title),desc:str(j.description),thumb:t?t.url:'',m:null,demand:'steady',why:'',err:''};
-  if(r.allowed){say(r.name+'. Now checking live Vinted prices…');try{await getPrices(r,c.signal)}catch(e){if(e.name==='AbortError')throw e;r.err=e.message}}
+  if(r.allowed){if(!what)say(r.name+'. Now checking live Vinted prices…');try{await getPrices(r,c.signal)}catch(e){if(e.name==='AbortError')throw e;r.err=e.message}}
   if(c.signal.aborted)return;
   R=r;savedId=null;say('');save();showResult();scrollTo(0,0);
  }catch(e){say(e.name==='AbortError'?'':e.message)}
  finally{ctl=null;busy(false)}};
 $('stop').onclick=()=>ctl?.abort();
+for(const i of['what','price'])$(i).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();$('go').click()}};
 $('again').onsubmit=async e=>{e.preventDefault();const r=R,w=$('words').value.trim();if(!w){toast('Add some search words first');return}
  $('research').disabled=true;$('research').textContent='Searching…';const old=r.wider;r.search=w;r.wider='';
  try{await getPrices(r)}catch(x){r.wider=old;toast(x.message)}
@@ -72,7 +77,7 @@ const showResult=()=>{const s=R.m?.stats;
  $('rprice').value=R.price??'';$('words').value=R.search;links();
  $('mt').textContent=s?`${s.count} similar out of ${R.m.scanned} listings checked. Asking ${s.min===s.max?gbp(s.min):gbp(s.min)+' to '+gbp(s.max)}, middle price ${gbp(s.middle)}. These are asking prices, so the likely sale is usually a bit lower.`:R.err||(R.m?'Nothing similar found.':'Prices weren’t checked.');
  $('hits').hidden=!s;$('hits').replaceChildren(...(R.m?.listings||[]).map(l=>{const a=el('a',{target:'_blank',rel:'noopener'},safe(l.thumb,'vinted.net')?el('img',{src:l.thumb,alt:'',loading:'lazy',referrerPolicy:'no-referrer'}):el('div',{className:'no'}),el('b',{textContent:gbp(l.price)}),el('span',{textContent:l.title}));const h=safe(l.link,'vinted.co.uk');if(h)a.href=h;return a}));
- $('whybox').hidden=!s;$('why').textContent=R.why;$('conf').textContent={fast:'Should sell quickly.',steady:'Should sell at a steady pace.',slow:'Likely to be slow to sell.'}[R.demand]+(R.read?' The shop price was read from your photo, so check it’s right.':'');
+ $('whybox').hidden=!s||!(R.why||R.demand||R.read);$('why').textContent=R.why;$('conf').textContent=({fast:'Should sell quickly.',steady:'Should sell at a steady pace.',slow:'Likely to be slow to sell.'}[R.demand]||'')+(R.read?' The shop price was read from your photo, so check it’s right.':'');
  $('checks').replaceChildren(...R.checks.map(t=>el('li',{textContent:t})));$('checkbox').hidden=!R.checks.length;
  $('ltitle').value=R.title;$('ldesc').value=R.desc;$('bought').disabled=!!savedId;$('bought').textContent=savedId?'Saved':'I bought it';
  drawVerdict();view()};
@@ -81,12 +86,12 @@ $('words').oninput=links;$('ltitle').oninput=()=>{R.title=$('ltitle').value;save
 for(const i of['minp','pack'])$(i).oninput=()=>{const a=num($('minp').value),b=num($('pack').value);if(a===null||b===null)return;rules={min:a,pack:b};keep('rules',rules);drawVerdict()};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Listing copied')}catch{toast('Couldn’t copy. Select the text instead.')}};
 $('copy').onclick=()=>copy(R.title+'\n\n'+R.desc);
-$('next').onclick=()=>{R=null;savedId=null;photos=[];$('price').value='';say('');save();drawPics();view();scrollTo(0,0)};
+$('next').onclick=()=>{R=null;savedId=null;photos=[];$('price').value=$('what').value='';say('');save();drawPics();view();scrollTo(0,0)};
 
 /* finds */
 const put=async f=>{await api('finds',{method:'PUT',body:JSON.stringify(f)});finds=[...(finds||[]).filter(x=>x.id!==f.id),f];drawFinds()};
 const sig=l=>JSON.stringify([...l].sort((a,b)=>a.id<b.id?-1:1));
-const load=async()=>{try{const n=await api('finds'),same=finds&&sig(n)===sig(finds);finds=n;if(!same)drawFinds()}catch(e){if(!finds)$('fnote').textContent='Your finds couldn’t be loaded. '+e.message}};
+const load=async()=>{try{const was=finds;takeFinds(await api('finds'));if(!was||sig(was)!==sig(finds))drawFinds()}catch(e){if(!finds)$('fnote').textContent='Your finds couldn’t be loaded. '+e.message}};
 $('bought').onclick=async()=>{const r=R;if(r.price===null){toast('Add the shop price first');$('rprice').focus();return}
  const id=crypto.randomUUID(),s=r.m?.stats;$('bought').disabled=true;$('bought').textContent='Saving…';
  try{await put({id,name:r.name,paid:r.price,likely:s?s.likely:null,pack:rules.pack,title:r.title,desc:r.desc,thumb:r.thumb,sold:null,at:Date.now()});if(R===r){savedId=id;save();$('bought').textContent='Saved'}toast('Saved to My finds')}
@@ -108,5 +113,5 @@ const view=()=>{const l=!code||(!finds&&!recall('code')),c=tab==='check';for(con
  $('lock').hidden=!l;$('tab-check').hidden=$('tab-finds').hidden=l;$('capture').hidden=l||!c||!!R;$('verdict').hidden=$('result').hidden=l||!c||!R;$('settings').hidden=l||!c;$('finds').hidden=l||c};
 $('tab-check').onclick=()=>{tab='check';view()};$('tab-finds').onclick=()=>{tab='finds';view();load()};
 {const l=recall('last');if(l?.R?.name){R=l.R;savedId=l.savedId}}
-drawPics();R?showResult():view();
+mode();R?showResult():view();if(code)load();
 }
