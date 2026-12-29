@@ -1,0 +1,8 @@
+{
+  "name": "vinted-checker",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --experimental-strip-types --test test/*.test.mjs" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0", "@netlify/blobs": "*" },
+  "devDependencies": { "@netlify/functions": "*" }
+}
