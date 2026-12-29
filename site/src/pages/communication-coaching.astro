@@ -1,0 +1,157 @@
+---
+/*
+ * COMMUNICATION COACHING: 1:1 landing page for meetings, interviews, calls and
+ * difficult conversations (sister page to /speech-coaching/, which covers
+ * talks and presentations). Ads destination. Prices are shared with
+ * /speech-coaching/ via src/data/coachingTiers.ts; US visitors see $ and US
+ * spelling via netlify/edge-functions/geo-price.ts.
+ */
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Faq from '../components/Faq.astro';
+import CoachingEnquiry from '../components/CoachingEnquiry.astro';
+import FeaturedIn from '../components/FeaturedIn.astro';
+import ReviewsCarousel from '../components/ReviewsCarousel.astro';
+import CoachingTiers from '../components/CoachingTiers.astro';
+import CoachingTestimonials from '../components/CoachingTestimonials.astro';
+import VideoSlot from '../components/VideoSlot.astro';
+import { VIDEOS } from '../data/videos';
+import { SITE } from '../config/site';
+import { service, COACHING_AREAS, faqPage, type Faq as FaqType } from '../lib/schema';
+
+const path = '/communication-coaching';
+const title = 'Communication Coach | 1:1 Coaching with Adrian Simpson';
+const description =
+  'One to one communication coaching to help you speak clearly, get to the point and be heard at work, from former BBC broadcaster Adrian Simpson. Book a free 15-minute call.';
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Communication Coaching', path },
+];
+
+const faqs: FaqType[] = [
+  { q: "What's the difference between this and public speaking coaching?", a: 'Public speaking coaching is for talks and presentations. Communication coaching is for everything else: meetings, interviews, calls and conversations. Many people need a bit of both, and we can mix them. See <a href="/speech-coaching/">public speaking coaching</a>.' },
+  { q: 'Is it online or in person?', a: 'Online by default, wherever you are. In person sessions can be arranged on request.' },
+  { q: 'How many sessions will I need?', a: "It depends on your goal. We'll agree the right number on the free call." },
+  { q: 'Is this speech therapy?', a: "No. I coach how you get your message across. If you're looking for help with a speech or language condition, a qualified speech and language therapist is the right person." },
+  { q: 'Can you coach my team?', a: 'Yes. See <a href="/executive-speaking-coaching/">executive and team coaching</a>.' },
+];
+
+const schemas = [
+  service({
+    areas: COACHING_AREAS,
+    serviceType: 'Communication coaching',
+    name: 'Communication Coaching',
+    path,
+    description,
+    withPrice: true,
+    price: '199',
+  }),
+  faqPage(faqs),
+];
+---
+<Layout title={title} description={description} path={path} breadcrumbs={crumbs} schemas={schemas} showBooking={false}>
+  <section class="hero">
+    <div class="wrap">
+      <Breadcrumbs items={crumbs} />
+      <div class="media" style="align-items:center">
+        <div>
+          <p class="eyebrow">Communication coaching</p>
+          <h1>Say what you mean. Be heard when you say it.</h1>
+          <p class="lede">
+            One to one communication coaching for people who are good at their job and want to sound
+            like it. Stop rambling, get to the point and hold your own in meetings, interviews and
+            difficult conversations. Coached personally by Adrian Simpson, former BBC broadcaster.
+          </p>
+          <div class="btn-row mt-2">
+            <a class="btn btn--primary" href={SITE.calendlyUrl} data-open-booking="">Book a free 15-minute call</a>
+            <a class="btn btn--ghost" href="#prices">See coaching options ↓</a>
+          </div>
+          <a class="side-link" href="/speech-coaching/">
+            <strong>Got a talk or presentation coming up?</strong> <span>See public speaking coaching →</span>
+          </a>
+        </div>
+        <img class="headshot" src="/images/Adrian-simpson.jpg" alt="Black and white headshot of Adrian Simpson, communication coach" width="360" height="450" fetchpriority="high" />
+      </div>
+    </div>
+  </section>
+
+  {VIDEOS.communicationCoaching && (
+    <section class="section section--video">
+      <div class="wrap"><VideoSlot id={VIDEOS.communicationCoaching} title="Communication coaching with Adrian Simpson" /></div>
+    </section>
+  )}
+
+  <FeaturedIn />
+
+  <section class="section">
+    <div class="wrap measure mx-auto">
+      <h2>Does this sound familiar?</h2>
+      <ul class="ticks">
+        <li>You make your point, then keep talking.</li>
+        <li>You think of the right answer after the meeting.</li>
+        <li>Someone else repeats your idea and gets the credit.</li>
+        <li>You know your subject, but it comes out muddled under pressure.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="wrap media">
+      <div>
+        <h2>What we work on</h2>
+        <ul class="ticks">
+          <li><strong>Clarity.</strong> Find the point, say it first, and stop.</li>
+          <li><strong>Thinking on your feet.</strong> Simple structures for when you're put on the spot.</li>
+          <li><strong>Presence.</strong> Voice, pace and pauses that make people listen.</li>
+          <li><strong>Difficult conversations.</strong> Pushing back, giving feedback and saying no without losing the room.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><strong>Book a free call.</strong> Tell me where you get stuck.</li>
+          <li><strong>Bring real situations.</strong> We use your actual meetings, interviews and conversations.</li>
+          <li><strong>Practise and get honest feedback.</strong> One to one, online, until it feels natural.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section center" id="prices">
+    <div class="wrap">
+      <p class="eyebrow">Coaching options</p>
+      <h2>Communication coaching options</h2>
+      <p class="lede measure mx-auto">Simple, fixed pricing. Every session is one hour, one to one, online. Tell me your goal on a short call and I'll recommend the right fit.</p>
+      <CoachingTiers />
+      <p class="tier__note">Preparing for a talk or presentation? See <a href="/speech-coaching/">public speaking coaching</a>. Coaching a team? See <a href="/executive-speaking-coaching/">executive &amp; team coaching</a>.</p>
+    </div>
+  </section>
+
+  <CoachingTestimonials />
+
+  <section class="section section--tint center">
+    <div class="wrap">
+      <p class="eyebrow">Verified reviews</p>
+      <h2>What people say about working with Adrian</h2>
+      <p class="reviews-note">Verified reviews from Adrian's speechwriting clients.</p>
+      <ReviewsCarousel />
+    </div>
+  </section>
+
+  <Faq faqs={faqs} heading="Communication coaching questions" />
+
+  <CoachingEnquiry
+    heading="Enquire about communication coaching"
+    intro="Tell me a little about where you get stuck and I will come straight back to you, usually the same day. No obligation, just a friendly reply."
+  />
+</Layout>
+
+<style>
+  .tier__note { margin-top: 22px; color: var(--ink-soft); font-size: 0.95rem; }
+  .side-link { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; margin-top: 18px;
+    padding: 14px 18px; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--gold);
+    border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 0.98rem; box-shadow: var(--shadow); }
+  .side-link span { color: var(--gold-dark); font-weight: 600; }
+  .side-link:hover span { text-decoration: underline; }
+  .section--video { padding-top: 0; }
+</style>

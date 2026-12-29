@@ -13,8 +13,11 @@ import CtaBand from '../components/CtaBand.astro';
 import CoachingEnquiry from '../components/CoachingEnquiry.astro';
 import FeaturedIn from '../components/FeaturedIn.astro';
 import ReviewsCarousel from '../components/ReviewsCarousel.astro';
+import CoachingTestimonials from '../components/CoachingTestimonials.astro';
+import VideoSlot from '../components/VideoSlot.astro';
+import { VIDEOS } from '../data/videos';
 import { SITE, abs } from '../config/site';
-import { service, faqPage, type Faq as FaqType } from '../lib/schema';
+import { service, COACHING_AREAS, faqPage, type Faq as FaqType } from '../lib/schema';
 
 const path = '/executive-speaking-coaching';
 const title = 'Presentation Skills & Public Speaking Training | Teams & Executives';
@@ -103,6 +106,7 @@ const faqs: FaqType[] = [
 /* Schema: corporate training service, "from" day-rate anchor (GBP base). */
 const schemas = [
   service({
+    areas: COACHING_AREAS,
     serviceType: 'Corporate communication training',
     name: 'Corporate Public Speaking Training',
     path,
@@ -131,10 +135,16 @@ const schemas = [
             <a class="btn btn--ghost" href="#programmes">View training options ↓</a>
           </div>
         </div>
-        <img src="/images/adrian-keynote-stage.jpg" alt="Adrian Simpson presenting on stage to a large audience at a summit" width="800" height="1000" style="width:100%; aspect-ratio:4/5; object-fit:cover; object-position:center 20%; max-height:600px;" />
+        <img class="headshot" src="/images/Adrian-simpson.jpg" alt="Black and white headshot of Adrian Simpson, executive speaking coach" width="360" height="450" fetchpriority="high" />
       </div>
     </div>
   </section>
+
+  {VIDEOS.executiveCoaching && (
+    <section class="section section--video">
+      <div class="wrap"><VideoSlot id={VIDEOS.executiveCoaching} title="Executive and team coaching with Adrian Simpson" /></div>
+    </section>
+  )}
 
   <FeaturedIn />
 
@@ -206,8 +216,7 @@ const schemas = [
   </section>
 
   <section class="section section--tint">
-    <div class="wrap media">
-      <img src="/images/Adrian-simpson.jpg" alt="Adrian Simpson, corporate public speaking trainer" width="400" height="500" loading="lazy" />
+    <div class="wrap measure mx-auto">
       <div>
         <p class="eyebrow">Why work with me</p>
         <h2>A broadcaster, a writer, and your trainer</h2>
@@ -234,10 +243,13 @@ const schemas = [
   <section class="section center">
     <div class="wrap">
       <p class="eyebrow">Verified reviews</p>
-      <h2>Trusted by hundreds of speakers</h2>
+      <h2>What clients say about working with Adrian</h2>
+      <p class="reviews-note">Verified reviews from Adrian's speechwriting clients.</p>
       <ReviewsCarousel />
     </div>
   </section>
+
+  <CoachingTestimonials services={["Executive coaching"]} />
 
   <Faq faqs={faqs} heading="Corporate training questions" />
 
@@ -259,6 +271,7 @@ const schemas = [
 
 
 <style>
+  .section--video { padding-top: 0; }
   .exec-price { font-family: var(--serif); font-size: 2rem; color: var(--gold-dark); margin: 0.6em 0 0.8em; line-height: 1.1; }
   .exec-price__unit { display: block; font-family: var(--sans); font-size: 0.85rem; color: var(--ink-soft); margin-top: 4px; }
   .progs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 20px; text-align: left; max-width: 940px; margin-inline: auto; }

@@ -14,7 +14,7 @@ import CoachingEnquiry from '../components/CoachingEnquiry.astro';
 import FeaturedIn from '../components/FeaturedIn.astro';
 import ReviewsCarousel from '../components/ReviewsCarousel.astro';
 import { SITE, abs } from '../config/site';
-import { service, faqPage, type Faq as FaqType } from '../lib/schema';
+import { service, COACHING_AREAS, faqPage, type Faq as FaqType } from '../lib/schema';
 
 const path = '/wedding-speech-coaching';
 const title = 'Wedding Speech Coaching | Beat the Nerves & Deliver With Confidence';
@@ -87,6 +87,7 @@ const faqs: FaqType[] = [
 /* Schema: representative Service priced at the entry tier (GBP base). */
 const schemas = [
   service({
+    areas: COACHING_AREAS,
     serviceType: 'Wedding speech coaching',
     name: 'Wedding & Occasion Speech Coaching',
     path,

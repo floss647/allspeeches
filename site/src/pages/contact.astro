@@ -7,12 +7,14 @@ import { SITE } from '../config/site';
 const path = '/contact';
 const title = 'Contact | All Speeches Great & Small';
 const description =
-  'Get in touch with Adrian Simpson to start your speech. Send a message for fast, friendly replies. Speeches written worldwide from our UK base.';
+  'Get in touch with Adrian Simpson about public speaking or communication coaching, or to have a speech written. Fast, friendly replies. Coaching online and speeches written worldwide.';
 const crumbs = [
   { name: 'Home', path: '/' },
   { name: 'Contact', path },
 ];
-const types = ['Best Man', 'Groom', 'Bride', 'Father of the Bride', 'Mother of the Bride', 'Maid of Honour', 'Brother of the Bride', 'Sister of the Groom', 'Eulogy', 'Business / Corporate', 'Other'];
+// Coaching options first; every speech option kept. The field is still
+// named speech_type so existing enquiry emails and filters keep working.
+const types = ['Public speaking coaching', 'Communication coaching', 'Executive or team coaching', 'Best Man', 'Groom', 'Bride', 'Father of the Bride', 'Mother of the Bride', 'Maid of Honour', 'Brother of the Bride', 'Sister of the Groom', 'Eulogy', 'Business / Corporate', 'Other'];
 
 const useFormspree = SITE.formEndpoint.length > 0;
 const formAction = useFormspree ? SITE.formEndpoint : '/thank-you';
@@ -24,7 +26,7 @@ const thankYouUrl = `${SITE.url}/thank-you`;
       <Breadcrumbs items={crumbs} />
       <p class="eyebrow">Contact</p>
       <h1>Get in touch</h1>
-      <p class="lede measure">Ready to start, or just want to ask a question? I'd love to hear from you, and I reply quickly and personally.</p>
+      <p class="lede measure">Want coaching to speak with more confidence, or a speech written for you? Ready to start, or just want to ask a question? I'd love to hear from you, and I reply quickly and personally.</p>
     </div>
   </section>
 
@@ -51,7 +53,7 @@ const thankYouUrl = `${SITE.url}/thank-you`;
           <label>Your name<input type="text" name="name" required /></label>
           <label>Email address<input type="email" name="email" required /></label>
           <label>Phone (optional)<input type="tel" name="phone" /></label>
-          <label>Type of speech
+          <label>What do you need help with?
             <select name="speech_type">
               {types.map((t) => <option value={t}>{t}</option>)}
             </select>
@@ -145,6 +147,9 @@ const thankYouUrl = `${SITE.url}/thank-you`;
                 try {
                   sessionStorage.setItem('asgs-enquiry', '1');
                   sessionStorage.setItem('asgs-enquiry-ctx', JSON.stringify(window.asgsLeadContext()));
+                  // A coaching option on the contact form counts as a coaching lead.
+                  var need = (form.querySelector('[name="speech_type"]') || {}).value || '';
+                  if (/coaching/i.test(need)) sessionStorage.setItem('asgs-enquiry-type', 'coaching');
                 } catch (e) {}
                 window.location.href = '/thank-you';
                 return;

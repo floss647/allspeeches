@@ -52,7 +52,7 @@ export function person() {
     '@type': 'Person',
     '@id': ADRIAN_ID,
     name: SITE.founder,
-    jobTitle: 'Professional Speechwriter',
+    jobTitle: 'Speechwriter and Speaking Coach',
     description:
       "Former magazine journalist and BBC Top Gear and Sky News presenter, founder of All Speeches Great and Small (2012) and one of the world's most-reviewed professional wedding speechwriters.",
     url: abs(SITE.founderUrlPath),
@@ -71,8 +71,12 @@ interface ServiceArgs {
   description: string;
   withPrice?: boolean;
   price?: string;
+  /** Countries served. Defaults to SITE.areaServed (UK); coaching pages pass COACHING_AREAS. */
+  areas?: string[];
 }
-export function service({ serviceType, name, path, description, withPrice = true, price = SITE.price }: ServiceArgs) {
+/** Coaching is sold online in the UK and the US. */
+export const COACHING_AREAS = ['United Kingdom', 'United States'];
+export function service({ serviceType, name, path, description, withPrice = true, price = SITE.price, areas }: ServiceArgs) {
   const url = abs(path);
   const node: Record<string, any> = {
     '@context': 'https://schema.org',
@@ -81,7 +85,9 @@ export function service({ serviceType, name, path, description, withPrice = true
     name,
     url,
     provider: { '@id': BUSINESS_ID },
-    areaServed: { '@type': 'Country', name: SITE.areaServed },
+    areaServed: areas && areas.length
+      ? areas.map((name) => ({ '@type': 'Country', name }))
+      : { '@type': 'Country', name: SITE.areaServed },
     description,
   };
   if (withPrice) {
