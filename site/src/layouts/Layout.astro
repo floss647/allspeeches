@@ -18,6 +18,7 @@ interface Props {
   schemas?: Record<string, any>[]; // page-specific JSON-LD blocks
   noindex?: boolean;
   showBooking?: boolean;   // floating call-booking popup; off on pages with their own inline form
+  minimal?: boolean;       // landing pages: logo-only header and legal-links footer, no menu
 }
 
 const {
@@ -30,6 +31,7 @@ const {
   schemas = [],
   noindex = false,
   showBooking = true,
+  minimal = false,
 } = Astro.props;
 
 const canonical = abs(path);
@@ -184,13 +186,21 @@ const allSchemas: Record<string, any>[] = [
     <!-- Page-specific head tags (fonts, tracking placeholders). -->
     <slot name="head" />
   </head>
-  <body>
+  <body class={minimal ? 'minimal' : undefined}>
     <a href="#main" class="visually-hidden">Skip to content</a>
-    <Header />
+    {minimal ? (
+      <header class="minimal-header">
+        <a href="/" class="minimal-header__logo"><img src="/images/logo-gold.png" alt={`${SITE.shortName} home`} width="400" height="57" /></a>
+      </header>
+    ) : <Header />}
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    {minimal ? (
+      <footer class="minimal-footer">
+        <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="#" data-cc="open">Cookie settings</a>
+      </footer>
+    ) : <Footer />}
     <CookieConsent />
     {(showBooking || calendlyUrl) && <BookingWidget calendlyUrl={calendlyUrl} />}
   </body>
