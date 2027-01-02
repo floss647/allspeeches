@@ -74,7 +74,7 @@ export const SITE = {
 
   // Kit (kit.com) form for the free guide at /free-guide/: the number in the
   // form's URL. Blank = the page builds but the form can't subscribe anyone.
-  kitFormId: '',
+  kitFormId: '10433636',
 
   // GA4 Measurement ID (reuses the existing property so history is preserved).
   // Loads via gtag only after the visitor accepts cookies.
