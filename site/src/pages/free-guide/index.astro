@@ -1,0 +1,140 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import GuideLanding from '../../components/GuideLanding.astro';
+import { SITE } from '../../config/site';
+const ga4Id = SITE.ga4Id;
+const path = '/free-guide';
+// Kit form ID lives in SITE.kitFormId; until it's set the action is a placeholder.
+const action = `https://app.kit.com/forms/${SITE.kitFormId || 'KIT_FORM_ID'}/subscriptions`;
+---
+<Layout
+  title="Free guide: look and sound confident when you speak | Adrian Simpson"
+  description="A free five-page guide from former BBC Top Gear and Sky News presenter Adrian Simpson: what to do with your hands, your voice and your nerves."
+  path={path}
+  ogImage="/images/free-guide-og.jpg"
+  minimal={true}
+  showBooking={false}
+>
+  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@900&display=swap" />
+  <GuideLanding>
+    <div class="fg-grid">
+      <div class="fg-main">
+        <h1 class="fg-head"><span>Hands shaking?</span><span>Voice wobbling?</span><span class="gold">Mind blank?</span></h1>
+        <p class="fg-lead">Get my free five-page guide to looking and sounding confident when you speak. I'm a former BBC Top Gear and Sky News presenter, and these are the habits I'd start with.</p>
+
+        <form id="guide-form" class="fg-form" action={action} method="post">
+          <label for="guide-email">Your email address</label>
+          <input id="guide-email" name="email_address" type="email" autocomplete="email" inputmode="email" required aria-describedby="guide-error" />
+          <p id="guide-error" class="fg-error" role="alert" aria-live="assertive"></p>
+          <button type="submit">Send me the guide</button>
+          <p class="fg-small">You'll also get a short speaking tip from me each week, and occasional news about my coaching. Unsubscribe any time. <a href="/privacy/">Privacy policy</a></p>
+        </form>
+      </div>
+
+      <div class="fg-cover">
+        <img src="/images/free-guide-cover.webp" width="600" height="849" alt="Cover of the free guide Hands, Voice, Nerves by Adrian Simpson" />
+      </div>
+
+      <div class="fg-inside">
+        <h2>What's inside</h2>
+        <ul>
+          <li>What to do with your hands</li>
+          <li>Five ways to make your voice land</li>
+          <li>How to calm your nerves before you speak</li>
+          <li>A five-minute checklist to save on your phone</li>
+        </ul>
+      </div>
+    </div>
+  </GuideLanding>
+</Layout>
+
+<style>
+  .fg-grid { display: grid; grid-template-columns: 1fr; gap: 0 56px;
+    grid-template-areas: "main" "inside" "cover"; }
+  .fg-main { grid-area: main; }
+  .fg-cover { grid-area: cover; text-align: center; margin-top: 28px; }
+  .fg-cover img { display: block; margin: 0 auto; width: 190px; height: auto; border-radius: 6px; box-shadow: 0 12px 34px rgba(0,0,0,0.45); }
+  .fg-inside { grid-area: inside; margin-top: 26px; }
+  .fg-inside h2 { font-family: 'Inter', sans-serif; font-weight: 900; letter-spacing: -0.03em; font-size: 1.35rem; color: #FFC933; margin: 0 0 10px; }
+  .fg-inside ul { list-style: none; padding: 0; margin: 0; }
+  .fg-inside li { position: relative; padding: 7px 0 7px 28px; font-size: 1.02rem; border-bottom: 1px solid rgba(246,241,233,0.12); }
+  .fg-inside li::before { content: '✓'; position: absolute; left: 2px; color: #FFC933; font-weight: 700; }
+
+  .fg-form label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .fg-form input { width: 100%; box-sizing: border-box; min-height: 50px; padding: 12px 14px; font-size: 1.05rem;
+    border: 2px solid transparent; border-radius: 8px; background: #fff; color: #1A1A2E; }
+  .fg-form input:focus-visible { outline: 3px solid #FFC933; outline-offset: 2px; }
+  .fg-form input[aria-invalid="true"] { border-color: #ff8a80; }
+  .fg-form button { width: 100%; min-height: 52px; margin-top: 10px; border: 0; border-radius: 8px; cursor: pointer;
+    background: #FFC933; color: #1A1A2E; font-family: 'Inter', sans-serif; font-weight: 900; font-size: 1.1rem; letter-spacing: -0.01em; }
+  .fg-form button:hover { background: #ffd65c; }
+  .fg-form button:focus-visible { outline: 3px solid #F6F1E9; outline-offset: 3px; }
+  .fg-form button:disabled { opacity: 0.7; cursor: progress; }
+  .fg-error { margin: 8px 0 0; color: #ffb4ab; font-weight: 600; font-size: 0.95rem; }
+  .fg-error:empty { display: none; }
+  .fg-small { font-size: 0.82rem; line-height: 1.45; color: #c9c5d6; margin: 10px 0 0; }
+
+  @media (min-width: 900px) {
+    .fg-grid { grid-template-columns: 380px 1fr; grid-template-areas: "cover main" "cover inside"; align-items: start; padding-top: 20px; }
+    .fg-cover { margin-top: 0; }
+    .fg-cover img { width: 100%; }
+    .fg-form { max-width: 460px; }
+    .fg-form button { width: auto; padding: 0 32px; }
+  }
+</style>
+
+<script is:inline define:vars={{ ga4Id }}>
+  (function () {
+    var form = document.getElementById('guide-form');
+    if (!form || !window.fetch || !window.FormData) return; // no JS help: plain form post to Kit
+    var input = document.getElementById('guide-email');
+    var err = document.getElementById('guide-error');
+    var btn = form.querySelector('button');
+    var label = btn.textContent;
+    var REJECTED = "That didn't go through. Please check your email address and try again.";
+    form.setAttribute('novalidate', '');
+
+    function showError(msg) {
+      err.textContent = msg;
+      input.setAttribute('aria-invalid', 'true');
+      btn.disabled = false; btn.textContent = label;
+      input.focus();
+    }
+    function clearError() { err.textContent = ''; input.removeAttribute('aria-invalid'); }
+    // Let Kit handle it in the browser (captcha, unexpected answer, network failure).
+    function nativeSubmit() { HTMLFormElement.prototype.submit.call(form); }
+    function goThanks() {
+      var done = false;
+      function go() { if (!done) { done = true; location.href = '/free-guide/thanks/'; } }
+      try {
+        if (typeof window.gtag === 'function') {
+          var ctx = window.asgsLeadContext ? window.asgsLeadContext() : {};
+          // Google Analytics only (not Ads or Meta: a sign-up isn't an enquiry).
+          // No email address is ever sent to analytics.
+          window.gtag('event', 'guide_signup', { send_to: ga4Id, source_page: ctx.source_page, landing_page: ctx.landing_page, event_callback: go });
+        }
+      } catch (e) {}
+      setTimeout(go, 900);
+    }
+
+    input.addEventListener('input', clearError);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      clearError();
+      if (!input.value.trim()) return showError('Please enter your email address.');
+      if (!input.checkValidity()) return showError('Please enter a valid email address, like name@example.com.');
+      btn.disabled = true; btn.textContent = 'Sending…';
+      fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form)), headers: { Accept: 'application/json' } })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.status === 'success') return goThanks();
+          var fields = (data && data.errors && data.errors.fields) || [];
+          if (data && data.status === 'failed' && fields.length && fields.every(function (f) { return f === 'email_address'; })) {
+            return showError(REJECTED);
+          }
+          nativeSubmit();
+        })
+        .catch(nativeSubmit);
+    });
+  })();
+</script>

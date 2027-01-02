@@ -72,6 +72,10 @@ export const SITE = {
   // Loaded only with marketing consent; every enquiry fires a Meta "Lead".
   metaPixelId: '708154531524257', // "ASGAS 2024" pixel (Meta emails, Oct 2024 & Jul 2025)
 
+  // Kit (kit.com) form for the free guide at /free-guide/: the number in the
+  // form's URL. Blank = the page builds but the form can't subscribe anyone.
+  kitFormId: '10433636',
+
   // GA4 Measurement ID (reuses the existing property so history is preserved).
   // Loads via gtag only after the visitor accepts cookies.
   ga4Id: 'G-99R1G1B2LC',
