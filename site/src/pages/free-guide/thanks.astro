@@ -1,6 +1,5 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import GuideLanding from '../../components/GuideLanding.astro';
 ---
 <Layout
   title="Check your email | Adrian Simpson"
@@ -8,18 +7,13 @@ import GuideLanding from '../../components/GuideLanding.astro';
   path="/free-guide/thanks"
   ogImage="/images/free-guide-og.jpg"
   noindex={true}
-  minimal={true}
   showBooking={false}
 >
-  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@900&display=swap" />
-  <GuideLanding>
-    <div class="fg-thanks">
-      <h1 class="fg-head"><span class="gold">Check your email.</span></h1>
-      <p class="fg-lead">I've just sent you a message. Open it and press the button to get your guide. If it isn't there in a few minutes, look in your spam or promotions folder.</p>
+  <section class="hero">
+    <div class="wrap measure">
+      <p class="eyebrow">Free guide</p>
+      <h1>Check your email.</h1>
+      <p class="lede">I've just sent you a message. Open it and press the button to get your guide. If it isn't there in a few minutes, look in your spam or promotions folder.</p>
     </div>
-  </GuideLanding>
+  </section>
 </Layout>
-
-<style>
-  .fg-thanks { max-width: 620px; padding: 40px 0 60px; }
-</style>

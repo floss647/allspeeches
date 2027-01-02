@@ -1,6 +1,5 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import GuideLanding from '../../components/GuideLanding.astro';
 import { SITE } from '../../config/site';
 const ga4Id = SITE.ga4Id;
 const path = '/free-guide';
@@ -12,74 +11,76 @@ const action = `https://app.kit.com/forms/${SITE.kitFormId || 'KIT_FORM_ID'}/sub
   description="A free five-page guide from former BBC Top Gear and Sky News presenter Adrian Simpson: what to do with your hands, your voice and your nerves."
   path={path}
   ogImage="/images/free-guide-og.jpg"
-  minimal={true}
   showBooking={false}
 >
-  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@900&display=swap" />
-  <GuideLanding>
-    <div class="fg-grid">
-      <div class="fg-main">
-        <h1 class="fg-head"><span>Hands shaking?</span><span>Voice wobbling?</span><span class="gold">Mind blank?</span></h1>
-        <p class="fg-lead">Get my free five-page guide to looking and sounding confident when you speak. I'm a former BBC Top Gear and Sky News presenter, and these are the habits I'd start with.</p>
+  <section class="hero fg-hero">
+    <div class="wrap">
+      <div class="fg-grid">
+        <div class="fg-main">
+          <p class="eyebrow">Free guide</p>
+          <h1>Hands shaking?<br />Voice wobbling?<br />Mind blank?</h1>
+          <p class="lede">Get my free five-page guide to looking and sounding confident when you speak. I'm a former BBC Top Gear and Sky News presenter, and these are the habits I'd start with.</p>
 
-        <form id="guide-form" class="fg-form" action={action} method="post">
-          <label for="guide-email">Your email address</label>
-          <input id="guide-email" name="email_address" type="email" autocomplete="email" inputmode="email" required aria-describedby="guide-error" />
-          <p id="guide-error" class="fg-error" role="alert" aria-live="assertive"></p>
-          <button type="submit">Send me the guide</button>
-          <p class="fg-small">You'll also get a short speaking tip from me each week, and occasional news about my coaching. Unsubscribe any time. <a href="/privacy/">Privacy policy</a></p>
-        </form>
-      </div>
+          <form id="guide-form" class="form fg-form" action={action} method="post">
+            <label for="guide-email">Your email address</label>
+            <input id="guide-email" name="email_address" type="email" autocomplete="email" inputmode="email" required aria-describedby="guide-error" />
+            <p id="guide-error" class="fg-error" role="alert" aria-live="assertive"></p>
+            <button class="btn btn--primary" type="submit">Send me the guide</button>
+            <p class="fg-small">You'll also get a short speaking tip from me each week, and occasional news about my coaching. Unsubscribe any time. <a href="/privacy/">Privacy policy</a></p>
+          </form>
+        </div>
 
-      <div class="fg-cover">
-        <img src="/images/free-guide-cover.webp" width="600" height="849" alt="Cover of the free guide Hands, Voice, Nerves by Adrian Simpson" />
-      </div>
-
-      <div class="fg-inside">
-        <h2>What's inside</h2>
-        <ul>
-          <li>What to do with your hands</li>
-          <li>Five ways to make your voice land</li>
-          <li>How to calm your nerves before you speak</li>
-          <li>A five-minute checklist to save on your phone</li>
-        </ul>
+        <div class="fg-cover">
+          <img src="/images/free-guide-cover.webp" width="600" height="849" alt="Cover of the free guide Hands, Voice, Nerves by Adrian Simpson" fetchpriority="high" />
+        </div>
       </div>
     </div>
-  </GuideLanding>
+  </section>
+
+  <section class="section section--tint">
+    <div class="wrap fg-inside">
+      <h2>What's inside</h2>
+      <ul>
+        <li>What to do with your hands</li>
+        <li>Five ways to make your voice land</li>
+        <li>How to calm your nerves before you speak</li>
+        <li>A five-minute checklist to save on your phone</li>
+      </ul>
+    </div>
+  </section>
 </Layout>
 
 <style>
-  .fg-grid { display: grid; grid-template-columns: 1fr; gap: 0 56px;
-    grid-template-areas: "main" "inside" "cover"; }
-  .fg-main { grid-area: main; }
-  .fg-cover { grid-area: cover; text-align: center; margin-top: 28px; }
-  .fg-cover img { display: block; margin: 0 auto; width: 190px; height: auto; border-radius: 6px; box-shadow: 0 12px 34px rgba(0,0,0,0.45); }
-  .fg-inside { grid-area: inside; margin-top: 26px; }
-  .fg-inside h2 { font-family: 'Inter', sans-serif; font-weight: 900; letter-spacing: -0.03em; font-size: 1.35rem; color: #FFC933; margin: 0 0 10px; }
-  .fg-inside ul { list-style: none; padding: 0; margin: 0; }
-  .fg-inside li { position: relative; padding: 7px 0 7px 28px; font-size: 1.02rem; border-bottom: 1px solid rgba(246,241,233,0.12); }
-  .fg-inside li::before { content: '✓'; position: absolute; left: 2px; color: #FFC933; font-weight: 700; }
+  .fg-hero { padding: clamp(28px, 6vw, 80px) 0 clamp(40px, 7vw, 88px); }
+  .fg-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .fg-main { max-width: 600px; }
+  .fg-main h1 { margin-bottom: 0.35em; }
+  .fg-main .lede { margin-bottom: 1.3rem; }
+  .fg-cover img { max-width: 360px; width: 100%; margin-inline: auto; border-radius: 8px; box-shadow: var(--shadow); }
 
-  .fg-form label { display: block; font-weight: 600; margin-bottom: 6px; }
-  .fg-form input { width: 100%; box-sizing: border-box; min-height: 50px; padding: 12px 14px; font-size: 1.05rem;
-    border: 2px solid transparent; border-radius: 8px; background: #fff; color: #1A1A2E; }
-  .fg-form input:focus-visible { outline: 3px solid #FFC933; outline-offset: 2px; }
-  .fg-form input[aria-invalid="true"] { border-color: #ff8a80; }
-  .fg-form button { width: 100%; min-height: 52px; margin-top: 10px; border: 0; border-radius: 8px; cursor: pointer;
-    background: #FFC933; color: #1A1A2E; font-family: 'Inter', sans-serif; font-weight: 900; font-size: 1.1rem; letter-spacing: -0.01em; }
-  .fg-form button:hover { background: #ffd65c; }
-  .fg-form button:focus-visible { outline: 3px solid #F6F1E9; outline-offset: 3px; }
+  .fg-form { max-width: 480px; }
+  .fg-form label { display: block; font-weight: 500; font-size: 0.95rem; margin-bottom: 6px; }
+  .fg-form input { display: block; width: 100%; padding: 13px 14px; min-height: 50px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 1rem; background: #fff; }
+  .fg-form input:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+  .fg-form input[aria-invalid="true"] { border-color: #b3261e; }
+  .fg-form button { margin-top: 12px; min-height: 50px; }
   .fg-form button:disabled { opacity: 0.7; cursor: progress; }
-  .fg-error { margin: 8px 0 0; color: #ffb4ab; font-weight: 600; font-size: 0.95rem; }
+  .fg-error { margin: 8px 0 0; color: #b3261e; font-weight: 600; font-size: 0.95rem; }
   .fg-error:empty { display: none; }
-  .fg-small { font-size: 0.82rem; line-height: 1.45; color: #c9c5d6; margin: 10px 0 0; }
+  .fg-small { font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft); margin: 12px 0 0; }
 
-  @media (min-width: 900px) {
-    .fg-grid { grid-template-columns: 380px 1fr; grid-template-areas: "cover main" "cover inside"; align-items: start; padding-top: 20px; }
-    .fg-cover { margin-top: 0; }
-    .fg-cover img { width: 100%; }
-    .fg-form { max-width: 460px; }
-    .fg-form button { width: auto; padding: 0 32px; }
+  .fg-inside { max-width: 720px; }
+  .fg-inside ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .fg-inside li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 16px 48px; position: relative; font-size: 1.02rem; }
+  .fg-inside li::before { content: '✓'; position: absolute; left: 18px; top: 15px; color: var(--gold-dark); font-weight: 700; }
+
+  @media (max-width: 760px) {
+    .fg-grid { grid-template-columns: 1fr; }
+    .fg-main h1 { font-size: 2.2rem; }
+    .fg-main .lede { font-size: 1.08rem; }
+    .fg-cover img { max-width: 200px; }
+    .fg-form button { width: 100%; }
+    .fg-inside ul { grid-template-columns: 1fr; }
   }
 </style>
 
